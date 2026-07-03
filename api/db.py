@@ -11,8 +11,17 @@ from sqlalchemy.orm import sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "postgresql+psycopg://acs_llm:acs_llm@localhost:5432/acs_llm"
+
+def normalize_database_url(url: str) -> str:
+    """Hosted Postgres addons (Railway, Heroku, etc.) hand back a bare
+    postgresql:// URL; SQLAlchemy needs the +psycopg driver scheme."""
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return url
+
+
+DATABASE_URL = normalize_database_url(
+    os.environ.get("DATABASE_URL", "postgresql+psycopg://acs_llm:acs_llm@localhost:5432/acs_llm")
 )
 
 engine = create_engine(DATABASE_URL)

@@ -1,0 +1,54 @@
+"""Structured data contracts produced by the pipeline and consumed by the rest of the app."""
+from __future__ import annotations
+
+from enum import Enum
+
+from pydantic import BaseModel, Field
+
+
+class ElementKind(str, Enum):
+    KNOWLEDGE = "knowledge"
+    RISK_MANAGEMENT = "risk_management"
+    SKILL = "skill"
+
+
+class Element(BaseModel):
+    code: str  # e.g. "IR.I.A.K1"
+    kind: ElementKind
+    text: str
+
+
+class Task(BaseModel):
+    code: str  # e.g. "IR.I.A"
+    title: str
+    references: list[str] = Field(default_factory=list)
+    elements: list[Element] = Field(default_factory=list)
+
+
+class AreaOfOperation(BaseModel):
+    code: str  # e.g. "IR.I"
+    title: str
+    tasks: list[Task] = Field(default_factory=list)
+
+
+class AcsDocument(BaseModel):
+    source_id: str
+    title: str
+    areas: list[AreaOfOperation] = Field(default_factory=list)
+
+
+class Chunk(BaseModel):
+    id: str
+    source_id: str
+    doc_title: str
+    section_path: list[str] = Field(default_factory=list)
+    page_start: int
+    page_end: int
+    text: str
+    related_acs_codes: list[str] = Field(default_factory=list)
+
+
+class ChunkedDocument(BaseModel):
+    source_id: str
+    title: str
+    chunks: list[Chunk] = Field(default_factory=list)

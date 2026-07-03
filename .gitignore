@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/vectorstore/
+.env
+uvicorn.log
+frontend-dev.log
+.claude/
+
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local

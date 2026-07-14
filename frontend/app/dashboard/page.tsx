@@ -4,6 +4,7 @@ import TaskPicker from "./TaskPicker";
 
 type Task = { code: string; title: string };
 type Area = { code: string; title: string; tasks: Task[] };
+type Rating = { id: string; title: string };
 type TaskProgress = {
   task_code: string;
   task_title: string;
@@ -29,22 +30,23 @@ export default async function Dashboard() {
   const { getToken } = await auth();
   const token = await getToken();
 
-  const [areas, progress, sessions] = await Promise.all([
-    apiFetch<Area[]>("/acs/areas", token),
+  const [ratings, progress, sessions] = await Promise.all([
+    apiFetch<Rating[]>("/acs/ratings", token),
     apiFetch<TaskProgress[]>("/progress/tasks", token),
     apiFetch<ChatSession[]>("/chat/sessions", token),
   ]);
+
+  const areasPerRating = await Promise.all(
+    ratings.map((r) => apiFetch<Area[]>(`/acs/areas?rating=${encodeURIComponent(r.id)}`, token))
+  );
+  const areasByRating = Object.fromEntries(ratings.map((r, i) => [r.id, areasPerRating[i]]));
 
   const progressByTask = Object.fromEntries(progress.map((p) => [p.task_code, p]));
 
   return (
     <div className="flex flex-col flex-1 items-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex w-full max-w-3xl flex-col gap-8 py-16 px-8">
-        <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">
-          Instrument Rating - Airplane
-        </h1>
-
-        <TaskPicker areas={areas} progressByTask={progressByTask} />
+        <TaskPicker ratings={ratings} areasByRating={areasByRating} progressByTask={progressByTask} />
 
         <SessionList sessions={sessions} />
       </main>

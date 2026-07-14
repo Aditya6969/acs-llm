@@ -56,3 +56,35 @@ sources:
     sha256: dc2a9256e0df4110e3d4fbd1e1a281be186f2659b76fe61eb3e4e8f261fee8e6
     bytes: 803865
     retrieved_at: '2026-07-02T19:57:23.127930+00:00'
+  acs-6c:
+    title: Private Pilot for Airplane Category Airman Certification Standards (FAA-S-ACS-6C)
+    url: https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf
+    category: acs
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\acs\FAA-S-ACS-6C.pdf
+    sha256: 46ed6625723b0b7f37b3274cdb5170519f88baf28aec1f925286ef24909ea824
+    bytes: 716798
+    retrieved_at: '2026-07-13T19:34:01.809499+00:00'
+  acs-7b:
+    title: Commercial Pilot for Airplane Category Airman Certification Standards (FAA-S-ACS-7B)
+    url: https://www.faa.gov/training_testing/testing/acs/commercial_airplane_acs_7.pdf
+    category: acs
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\acs\FAA-S-ACS-7B.pdf
+    sha256: 98422e80f3f72cc39be2daba6e3c4dc5d87417e735ccb50be4c2b6c9a36f0341
+    bytes: 982710
+    retrieved_at: '2026-07-13T19:34:02.121301+00:00'
+  afh-3c:
+    title: Airplane Flying Handbook (FAA-H-8083-3C)
+    url: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/00_afh_full.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-3C.pdf
+    sha256: 90dda95dcbe992bd798f1932b02b5a02d620d8344565c0516a6917f29dea1f8d
+    bytes: 273248888
+    retrieved_at: '2026-07-13T19:34:19.075599+00:00'
+  phak-25c:
+    title: Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C)
+    url: https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/faa-h-8083-25c.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-25C.pdf
+    sha256: 247929cace0ab56b376e683eba540cc4c8f39f199ab35414e8b604e24f395cb7
+    bytes: 77598564
+    retrieved_at: '2026-07-13T19:34:25.540544+00:00'

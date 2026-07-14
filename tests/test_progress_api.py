@@ -156,6 +156,12 @@ def test_list_task_progress_covers_every_acs_task():
     resp = client.get("/progress/tasks")
     assert resp.status_code == 200
     body = resp.json()
-    assert len(body) == 22  # matches the known 22-task count from tests/test_parse_acs.py
+    # Cross-rating rollup: 61 Private + 22 Instrument + 60 Commercial tasks
+    # (counts match tests/test_parse_acs.py).
+    by_prefix = {}
+    for t in body:
+        by_prefix.setdefault(t["task_code"].split(".")[0], 0)
+        by_prefix[t["task_code"].split(".")[0]] += 1
+    assert by_prefix == {"PA": 61, "IR": 22, "CA": 60}
     ir_i_a = next(t for t in body if t["task_code"] == "IR.I.A")
     assert ir_i_a["progress_pct"] == 25.0

@@ -106,7 +106,7 @@ def task_progress(db: Session, user_id: uuid.UUID, task_code: str) -> dict:
 
 def all_task_progress(db: Session, user_id: uuid.UUID) -> list[dict]:
     results = []
-    for area in acs_store.get_areas():
+    for area in acs_store.iter_all_areas():
         for task in area.tasks:
             summary = task_progress(db, user_id, task.code)
             del summary["elements"]

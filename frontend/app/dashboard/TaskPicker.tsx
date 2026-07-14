@@ -7,6 +7,7 @@ import ProgressDetail from "../progress/ProgressDetail";
 
 type Task = { code: string; title: string };
 type Area = { code: string; title: string; tasks: Task[] };
+type Rating = { id: string; title: string };
 type TaskProgress = {
   task_code: string;
   task_title: string;
@@ -15,17 +16,32 @@ type TaskProgress = {
   elements_total: number;
 };
 
+// "Private Pilot for Airplane Category Airman Certification Standards (FAA-S-ACS-6C)"
+// -> "Private Pilot for Airplane Category" (heading) / "Private Pilot" (tab)
+function headingTitle(title: string) {
+  return title.replace(/ Airman Certification Standards.*$/, "");
+}
+function tabTitle(title: string) {
+  return headingTitle(title).replace(/ for Airplane Category$/, "").replace(/ - Airplane$/, "");
+}
+
 export default function TaskPicker({
-  areas,
+  ratings,
+  areasByRating,
   progressByTask,
 }: {
-  areas: Area[];
+  ratings: Rating[];
+  areasByRating: Record<string, Area[]>;
   progressByTask: Record<string, TaskProgress>;
 }) {
   const { getToken } = useAuth();
   const router = useRouter();
+  const [selectedRating, setSelectedRating] = useState<string>(ratings[0]?.id ?? "");
   const [startingTask, setStartingTask] = useState<string | null>(null);
   const [detailTaskCode, setDetailTaskCode] = useState<string | null>(null);
+
+  const rating = ratings.find((r) => r.id === selectedRating);
+  const areas = areasByRating[selectedRating] ?? [];
 
   async function startSession(taskCode: string, mode: "tutor" | "checkride") {
     const key = `${taskCode}:${mode}`;
@@ -51,6 +67,28 @@ export default function TaskPicker({
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">
+          {rating ? headingTitle(rating.title) : "Checkride Prep"}
+        </h1>
+        <div className="flex gap-2">
+          {ratings.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setSelectedRating(r.id)}
+              className={`h-9 rounded-full px-4 text-sm ${
+                r.id === selectedRating
+                  ? "bg-foreground text-background"
+                  : "border border-black/[.08] text-black dark:border-white/[.145] dark:text-zinc-50"
+              }`}
+            >
+              {tabTitle(r.title)}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {areas.map((area) => (
         <div key={area.code} className="flex flex-col gap-2">
           <h2 className="text-lg font-medium text-black dark:text-zinc-50">

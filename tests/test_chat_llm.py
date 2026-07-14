@@ -19,6 +19,22 @@ def _fake_session(messages: list[tuple[MessageRole, str]]) -> ChatSession:
     return session
 
 
+@pytest.mark.parametrize(
+    "task_code,expected_label",
+    [
+        ("PA.I.A", "private pilot applicant"),
+        ("IR.I.A", "instrument rating student"),
+        ("CA.I.A", "commercial pilot applicant"),
+        ("XX.I.A", "pilot certification student"),  # unknown rating falls back
+    ],
+)
+def test_system_prompt_student_label_matches_rating(task_code, expected_label):
+    session = ChatSession(id=uuid.uuid4(), user_id=uuid.uuid4(), task_code=task_code)
+    session.messages = []
+    prompt = chat_llm._system_prompt(session, "CTX")
+    assert expected_label in prompt
+
+
 def test_to_api_messages_includes_history_then_new_message():
     session = _fake_session([(MessageRole.ASSISTANT, "What are your certification requirements?")])
     result = chat_llm._to_api_messages(session, "I need a current medical and BasicMed or a class 3.")

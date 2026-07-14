@@ -14,8 +14,8 @@ import hashlib
 from pipeline.schema import AcsDocument, ChunkedDocument, ElementKind
 from pipeline.sources import PROCESSED_DIR, SOURCES
 
-TASK_CODE_RE = re.compile(r"^IR\.[IVXLCM]+\.[A-Z]$")
-ELEMENT_CODE_RE = re.compile(r"^IR\.[IVXLCM]+\.[A-Z]\.[KRS]\d+[a-z]?$")
+TASK_CODE_RE = re.compile(r"^[A-Z]{2,4}\.[IVXLCM]+\.[A-Z]$")
+ELEMENT_CODE_RE = re.compile(r"^[A-Z]{2,4}\.[IVXLCM]+\.[A-Z]\.[KRS]\d+[a-z]?$")
 
 
 def check_manifest_freshness() -> list[str]:
@@ -44,25 +44,30 @@ def check_manifest_freshness() -> list[str]:
 
 def check_acs_structure() -> list[str]:
     problems: list[str] = []
-    path = PROCESSED_DIR / "acs" / "instrument_rating_acs.json"
-    if not path.exists():
-        return [f"{path}: missing -- run `parse` first"]
-    doc = AcsDocument.model_validate_json(path.read_text(encoding="utf-8"))
-    if not doc.areas:
-        problems.append("ACS document has no Areas of Operation")
-    for area in doc.areas:
-        if not area.tasks:
-            problems.append(f"{area.code} ({area.title}): no tasks parsed")
-        for task in area.tasks:
-            if not TASK_CODE_RE.match(task.code):
-                problems.append(f"{task.code}: malformed task code")
-            kinds_present = {e.kind for e in task.elements}
-            for kind in ElementKind:
-                if kind not in kinds_present:
-                    problems.append(f"{task.code} ({task.title}): missing {kind.value} elements")
-            for element in task.elements:
-                if not ELEMENT_CODE_RE.match(element.code):
-                    problems.append(f"{element.code}: malformed element code")
+    acs_dir = PROCESSED_DIR / "acs"
+    paths = sorted(acs_dir.glob("*.json"))
+    if not paths:
+        return [f"{acs_dir}: no parsed ACS documents -- run `parse` first"]
+    for path in paths:
+        doc = AcsDocument.model_validate_json(path.read_text(encoding="utf-8"))
+        if not doc.areas:
+            problems.append(f"{doc.source_id}: ACS document has no Areas of Operation")
+        for area in doc.areas:
+            if not area.tasks:
+                problems.append(f"{area.code} ({area.title}): no tasks parsed")
+            for task in area.tasks:
+                if not TASK_CODE_RE.match(task.code):
+                    problems.append(f"{task.code}: malformed task code")
+                # Knowledge and Risk Management appear in every modern-ACS task; Skills
+                # is legitimately absent from a few (e.g. Spin Awareness, whose Skills
+                # section reads "[Intentionally left blank]" -- spins aren't demonstrated).
+                kinds_present = {e.kind for e in task.elements}
+                for kind in (ElementKind.KNOWLEDGE, ElementKind.RISK_MANAGEMENT):
+                    if kind not in kinds_present:
+                        problems.append(f"{task.code} ({task.title}): missing {kind.value} elements")
+                for element in task.elements:
+                    if not ELEMENT_CODE_RE.match(element.code):
+                        problems.append(f"{element.code}: malformed element code")
     return problems
 
 

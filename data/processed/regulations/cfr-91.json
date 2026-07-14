@@ -473,6 +473,8 @@
       "page_end": 0,
       "text": "Each pilot in command shall, before beginning a flight, become familiar with all available information concerning that flight. This information must include— (a) For a flight under IFR or a flight not in the vicinity of an airport, weather reports and forecasts, fuel requirements, alternatives available if the planned flight cannot be completed, and any known traffic delays of which the pilot in command has been advised by ATC;",
       "related_acs_codes": [
+        "PA.I.C",
+        "CA.I.C",
         "IR.I.B"
       ]
     },
@@ -487,6 +489,8 @@
       "page_end": 0,
       "text": "(b) For any flight, runway lengths at airports of intended use, and the following takeoff and landing distance information: (1) For civil aircraft for which an approved Airplane or Rotorcraft Flight Manual containing takeoff and landing distance data is required, the takeoff and landing distance data contained therein; and (2) For civil aircraft other than those specified in paragraph (b)(1) of this section, other reliable information appropriate to the aircraft, relating to aircraft performance under expected values of airport elevation and runway slope, aircraft gross weight, and wind and temperature.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -725,6 +729,8 @@
       "page_end": 0,
       "text": "(c) No person may operate a civil aircraft in simulated instrument flight unless— (1) The other control seat is occupied by a safety pilot who possesses at least: (i) A private pilot certificate with category and class ratings appropriate to the aircraft being flown; or (ii) For purposes of providing training for a solo cross-country endorsement under § 61.93 of this chapter, a flight instructor certificate with an appropriate sport pilot rating and meets the requirements of § 61.412 of this chapter. (2) The safety pilot has adequate vision forward and to each side of the aircraft, or a competent observer in the aircraft adequately supplements the vision of the safety pilot; and (3) Except in the case of lighter-than-air aircraft, that aircraft is equipped with fully functioning dual controls. However, simulated instrument flight may be conducted in a single-engine airplane, equipped with a single, functioning, throwover control wheel, in place of fixed, dual controls of the elevator and ailerons, when— (i) The safety pilot has determined that the flight can be conducted safely; and (ii) The person manipulating the controls has at least a private pilot certificate with appropriate category and class ratings.",
       "related_acs_codes": [
+        "PA.I.D",
+        "CA.I.D",
         "IR.I.C",
         "IR.VII.C"
       ]
@@ -860,6 +866,8 @@
       "page_end": 0,
       "text": "(g) Landing. Aircraft, while on final approach to land or while landing, have the right-of-way over other aircraft in flight or operating on the surface, except that they shall not take advantage of this rule to force an aircraft off the runway surface which has already landed and is attempting to make way for an aircraft on final approach. When two or more aircraft are approaching an airport for the purpose of landing, the aircraft at the lower altitude has the right-of-way, but it shall not take advantage of this rule to cut in front of another which is on final approach to land or to overtake that aircraft.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -1133,7 +1141,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "ATC light signals have the meaning shown in the following table:",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0093",
@@ -1157,7 +1168,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(b) Direction of turns. When approaching to land at an airport without an operating control tower in Class G airspace— (1) Each pilot of a powered fixed-wing aircraft must make all turns to the left unless the airport displays approved light signals or visual markings indicating that turns should be made to the right, in which case the pilot must make all turns to the right; and (2) Each pilot of any other powered aircraft must avoid the flow of the aircraft specified in paragraph (b)(1) of this section.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0095",
@@ -1183,7 +1197,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(d) Communications with control towers. Unless otherwise authorized or required by ATC, no person may operate an aircraft to, from, through, or on an airport having an operational control tower unless two-way radio communications are maintained between that aircraft and the control tower. Communications must be established prior to 4 nautical miles from the airport, up to and including 2,500 feet AGL. However, if the aircraft radio fails in flight, the pilot in command may operate that aircraft and land if weather conditions are at or above basic VFR weather minimums, visual contact with the tower is maintained, and a clearance to land is received. If the aircraft radio fails while in flight under IFR, the pilot must comply with § 91.185.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0097",
@@ -1207,7 +1224,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(b) Departures. Each pilot of an aircraft must comply with any traffic patterns established for that airport in part 93 of this chapter.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.B",
+        "CA.III.B"
+      ]
     },
     {
       "id": "cfr-91-0099",
@@ -1219,7 +1239,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(c) Communications with control towers. Unless otherwise authorized or required by ATC, no person may operate an aircraft to, from, through, or on an airport having an operational control tower unless two-way radio communications are maintained between that aircraft and the control tower. Communications must be established prior to 4 nautical miles from the airport, up to and including 2,500 feet AGL. However, if the aircraft radio fails in flight, the pilot in command may operate that aircraft and land if weather conditions are at or above basic VFR weather minimums, visual contact with the tower is maintained, and a clearance to land is received. If the aircraft radio fails while in flight under IFR, the pilot must comply with § 91.185.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0100",
@@ -1256,6 +1279,8 @@
       "page_end": 0,
       "text": "(c) Communications. Each person operating an aircraft in Class D airspace must meet the following two-way radio communications requirements: (1) Arrival or through flight. Each person must establish two-way radio communications with the ATC facility (including foreign ATC in the case of foreign airspace designated in the United States) providing air traffic services prior to entering that airspace and thereafter maintain those communications while within that airspace. (2) Departing flight. Each person— (i) From the primary airport or satellite airport with an operating control tower must establish and maintain two-way radio communications with the control tower, and thereafter as instructed by ATC while operating in the Class D airspace area; or (ii) From a satellite airport without an operating control tower, must establish and maintain two-way radio communications with the ATC facility having jurisdiction over the Class D airspace area as soon as practicable after departing.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.III.A"
       ]
     },
@@ -1269,7 +1294,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(d) Communications failure. Each person who operates an aircraft in a Class D airspace area must maintain two-way radio communications with the ATC facility having jurisdiction over that area. (1) If the aircraft radio fails in flight under IFR, the pilot must comply with § 91.185 of the part. (2) If the aircraft radio fails in flight under VFR, the pilot in command may operate that aircraft and land if— (i) Weather conditions are at or above basic VFR weather minimums; (ii) Visual contact with the tower is maintained; and (iii) A clearance to land is received.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0104",
@@ -1361,6 +1389,8 @@
       "page_end": 0,
       "text": "(b) Traffic patterns. No person may take off or land an aircraft at a satellite airport within a Class C airspace area except in compliance with FAA arrival and departure traffic patterns.",
       "related_acs_codes": [
+        "PA.III.B",
+        "CA.III.B",
         "IR.III.A",
         "IR.V.B"
       ]
@@ -1376,6 +1406,8 @@
       "page_end": 0,
       "text": "(c) Communications. Each person operating an aircraft in Class C airspace must meet the following two-way radio communications requirements: (1) Arrival or through flight. Each person must establish two-way radio communications with the ATC facility (including foreign ATC in the case of foreign airspace designated in the United States) providing air traffic services prior to entering that airspace and thereafter maintain those communications while within that airspace. (2) Departing flight. Each person— (i) From the primary airport or satellite airport with an operating control tower must establish and maintain two-way radio communications with the control tower, and thereafter as instructed by ATC while operating in the Class C airspace area; or (ii) From a satellite airport without an operating control tower, must establish and maintain two-way radio communications with the ATC facility having jurisdiction over the Class C airspace area as soon as practicable after departing.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.III.A"
       ]
     },
@@ -1583,7 +1615,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(e) Flight plans filed and notifications made with an FSS or ATC facility under this section shall include the following information: (1) Aircraft identification, type and color. (2) Radio communications frequencies to be used. (3) Proposed times of entry of, and exit from, the designated area. (4) Name of news media or organization and purpose of flight. (5) Any other information requested by ATC.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0129",
@@ -1979,6 +2014,8 @@
       "page_end": 0,
       "text": "(b) Class G Airspace. Notwithstanding the provisions of paragraph (a) of this section, the following operations may be conducted in Class G airspace below 1,200 feet above the surface: (1) Helicopter. A helicopter may be operated clear of clouds in an airport traffic pattern within\n1/2 mile of the runway or helipad of intended landing if the flight visibility is not less than\n1/2 statute mile. (2) Airplane, powered parachute, or weight-shift-control aircraft. If the visibility is less than 3 statute miles but not less than 1 statute mile during night hours and you are operating in an airport traffic pattern within\n1/2 mile of the runway, you may operate an airplane, powered parachute, or weight-shift-control aircraft clear of clouds.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.III.A",
         "IR.VI.E"
       ]
@@ -2348,6 +2385,8 @@
       "page_end": 0,
       "text": "(c) Operation below DA/DH or MDA. Except as provided in § 91.176 of this chapter, where a DA/DH or MDA is applicable, no pilot may operate an aircraft, except a military aircraft of the United States, below the authorized MDA or continue an approach below the authorized DA/DH unless— (1) The aircraft is continuously in a position from which a descent to a landing on the intended runway can be made at a normal rate of descent using normal maneuvers, and for operations conducted under part 121 or part 135 unless that descent rate will allow touchdown to occur within the touchdown zone of the runway of intended landing; (2) The flight visibility is not less than the visibility prescribed in the standard instrument approach being used; and (3) Except for a Category II or Category III approach where any necessary visual reference requirements are specified by the Administrator, at least one of the following visual references for the intended runway is distinctly visible and identifiable to the pilot: (i) The approach light system, except that the pilot may not descend below 100 feet above the touchdown zone elevation using the approach lights as a reference unless the red terminating bars or the red side row bars are also distinctly visible and identifiable. (ii) The threshold. (iii) The threshold markings. (iv) The threshold lights. (v) The runway end identifier lights. (vi) The visual glideslope indicator. (vii) The touchdown zone or touchdown zone markings. (viii) The touchdown zone lights. (ix) The runway or runway markings. (x) The runway lights.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -2479,6 +2518,8 @@
       "page_end": 0,
       "text": "(a) EFVS operations to touchdown and rollout. Unless otherwise authorized by the Administrator to use an MDA as a DA/DH with vertical navigation on an instrument approach procedure, or unless paragraph (d) of this section applies, no person may conduct an EFVS operation in an aircraft, except a military aircraft of the United States, at any airport below the authorized DA/DH to touchdown and rollout unless the minimums used for the particular approach procedure being flown include a DA or DH, and the following requirements are met: (1) Equipment. (i) The aircraft must be equipped with an operable EFVS that meets the applicable airworthiness requirements. The EFVS must: (A) Have an electronic means to provide a display of the forward external scene topography (the applicable natural or manmade features of a place or region especially in a way to show their relative positions and elevation) through the use of imaging sensors, including but not limited to forward-looking infrared, millimeter wave radiometry, millimeter wave radar, or low-light level image intensification. (B) Present EFVS sensor imagery, aircraft flight information, and flight symbology on a head up display, or an equivalent display, so that the imagery, information and symbology are clearly visible to the pilot flying in his or her normal position with the line of vision looking forward along the flight path. Aircraft flight information and flight symbology must consist of at least airspeed, vertical speed, aircraft attitude, heading, altitude, height above ground level such as that provided by a radio altimeter or other device capable of providing equivalent performance, command guidance as appropriate for the approach to be flown, path deviation indications, flight path vector, and flight path angle reference cue. Additionally, for aircraft other than rotorcraft, the EFVS must display flare prompt or flare guidance. (C) Present the displayed EFVS sensor imagery, attitude symbology, flight path vector, and flight path angle reference cue, and other cues, which are referenced to the EFVS sensor imagery and external scene topography, so that they are aligned with, and scaled to, the external view. (D) Display the flight path angle reference cue with a pitch scale. The flight path angle reference cue must be selectable by the pilot to the desired descent angle for the approach and be sufficient to monitor the vertical flight path of the aircraft. (E) Display the EFVS sensor imagery, aircraft flight information, and flight symbology such that they do not adversely obscure the pilot's outside view or field of view through the cockpit window. (F) Have display characteristics, dynamics, and cues that are suitable for manual control of the aircraft to touchdown in the touchdown zone of the runway of intended landing and during rollout. (ii) When a minimum flightcrew of more than one pilot is required, the aircraft must be equipped with a display that provides the pilot monitoring with EFVS sensor imagery. Any symbology displayed may not adversely obscure the sensor imagery of the runway environment. (2) Operations. (i) The pilot conducting the EFVS operation may not use circling minimums. (ii) Each required pilot flightcrew member must have adequate knowledge of, and familiarity with, the aircraft, the EFVS, and the procedures to be used. (iii) The aircraft must be equipped with, and the pilot flying must use, an operable EFVS that meets the equipment requirements of paragraph (a)(1) of this section. (iv) When a minimum flightcrew of more than one pilot is required, the pilot monitoring must use the display specified in paragraph (a)(1)(ii) to monitor and assess the safe conduct of the approach, landing, and rollout. (v) The aircraft must continuously be in a position from which a descent to a landing on the intended runway can be made at a normal rate of descent using normal maneuvers. (vi) The descent rate must allow touchdown to occur within the touchdown zone of the runway of intended landing. (vii) Each required pilot flightcrew member must meet the following requirements— (A) A person exercising the privileges of a pilot certificate issued under this chapter, any person serving as a required pilot flightcrew member of a U.S.-registered aircraft, or any person serving as a required pilot flightcrew member for a part 121, 125, or 135 operator, must be qualified",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.II.B",
         "IR.VI.D",
         "IR.VI.E"
@@ -2495,6 +2536,8 @@
       "page_end": 0,
       "text": "which a descent to a landing on the intended runway can be made at a normal rate of descent using normal maneuvers. (vi) The descent rate must allow touchdown to occur within the touchdown zone of the runway of intended landing. (vii) Each required pilot flightcrew member must meet the following requirements— (A) A person exercising the privileges of a pilot certificate issued under this chapter, any person serving as a required pilot flightcrew member of a U.S.-registered aircraft, or any person serving as a required pilot flightcrew member for a part 121, 125, or 135 operator, must be qualified in accordance with part 61 and, as applicable, the training, testing, and qualification provisions of subpart K of this part, part 121, 125, or 135 of this chapter that apply to the operation; or (B) Each person acting as a required pilot flightcrew member for a foreign air carrier subject to part 129, or any person serving as a required pilot flightcrew member of a foreign registered aircraft, must be qualified in accordance with the training requirements of the civil aviation authority of the State of the operator for the EFVS operation to be conducted. (viii) A person conducting operations under this part must conduct the operation in accordance with a letter of authorization for the use of EFVS unless the operation is conducted in an aircraft that has been issued an experimental certificate under § 21.191 of this chapter for the purpose of research and development or showing compliance with regulations, or the operation is being conducted by a person otherwise authorized to conduct EFVS operations under paragraphs (a)(2)(ix) through (xii) of this section. A person applying to the FAA for a letter of authorization must submit an application in a form and manner prescribed by the Administrator. (ix) A person conducting operations under subpart K of this part must conduct the operation in accordance with management specifications authorizing the use of EFVS. (x) A person conducting operations under part 121, 129, or 135 of this chapter must conduct the operation in accordance with operations specifications authorizing the use of EFVS. (xi) A person conducting operations under part 125 of this chapter must conduct the operation in accordance with operations specifications authorizing the use of EFVS or, for a holder of a part 125 letter of deviation authority, a letter of authorization for the use of EFVS. (xii) A person conducting an EFVS operation during an authorized Category II or Category III operation must conduct the operation in accordance with operations specifications, management specifications, or a letter of authorization authorizing EFVS operations during authorized Category II or Category III operations. (3) Visibility and visual reference requirements. No pilot operating under this section or §§ 121.651, 125.381, or 135.225 of this chapter may continue an approach below the authorized DA/DH and land unless: (i) The pilot determines that the enhanced flight visibility observed by use of an EFVS is not less than the visibility prescribed in the instrument approach procedure being used. (ii) From the authorized DA/DH to 100 feet above the touchdown zone elevation of the runway of intended landing, any approach light system or both the runway threshold and the touchdown zone are distinctly visible and identifiable to the pilot using an EFVS. (A) The pilot must identify the runway threshold using at least one of the following visual references— (1) The beginning of the runway landing surface; (2) The threshold lights; or (3) The runway end identifier lights. (B) The pilot must identify the touchdown zone using at least one of the following visual references— (1) The runway touchdown zone landing surface; (2) The touchdown zone lights; (3) The touchdown zone markings; or (4) The runway lights. (iii) At 100 feet above the touchdown zone elevation of the runway of intended landing and below that altitude, the enhanced flight visibility using EFVS must be sufficient for one of the following visual references to be distinctly visible and identifiable to the pilot— (A) The runway threshold; (B) The lights or markings of the threshold; (C) The runway touchdown zone landing surface; or (D) The lights or markings of the touchdown zone. (4) Additional requirements. The Administrator may prescribe",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -2509,6 +2552,8 @@
       "page_end": 0,
       "text": "runway touchdown zone landing surface; (2) The touchdown zone lights; (3) The touchdown zone markings; or (4) The runway lights. (iii) At 100 feet above the touchdown zone elevation of the runway of intended landing and below that altitude, the enhanced flight visibility using EFVS must be sufficient for one of the following visual references to be distinctly visible and identifiable to the pilot— (A) The runway threshold; (B) The lights or markings of the threshold; (C) The runway touchdown zone landing surface; or (D) The lights or markings of the touchdown zone. (4) Additional requirements. The Administrator may prescribe additional equipment, operational, and visibility and visual reference requirements to account for specific equipment characteristics, operational procedures, or approach characteristics. These requirements will be specified in an operator's operations specifications, management specifications, or letter of authorization authorizing the use of EFVS.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -2523,6 +2568,8 @@
       "page_end": 0,
       "text": "(b) EFVS operations to 100 feet above the touchdown zone elevation. Except as specified in paragraph (d) of this section, no person may conduct an EFVS operation in an aircraft, except a military aircraft of the United States, at any airport below the authorized DA/DH or MDA to 100 feet above the touchdown zone elevation unless the following requirements are met: (1) Equipment. (i) The aircraft must be equipped with an operable EFVS that meets the applicable airworthiness requirements. (ii) The EFVS must meet the requirements of paragraph (a)(1)(i)(A) through (F) of this section, but need not present flare prompt, flare guidance, or height above ground level. (2) Operations. (i) The pilot conducting the EFVS operation may not use circling minimums. (ii) Each required pilot flightcrew member must have adequate knowledge of, and familiarity with, the aircraft, the EFVS, and the procedures to be used. (iii) The aircraft must be equipped with, and the pilot flying must use, an operable EFVS that meets the equipment requirements of paragraph (b)(1) of this section. (iv) The aircraft must continuously be in a position from which a descent to a landing on the intended runway can be made at a normal rate of descent using normal maneuvers. (v) For operations conducted under part 121 or part 135 of this chapter, the descent rate must allow touchdown to occur within the touchdown zone of the runway of intended landing. (vi) Each required pilot flightcrew member must meet the following requirements— (A) A person exercising the privileges of a pilot certificate issued under this chapter, any person serving as a required pilot flightcrew member of a U.S.-registered aircraft, or any person serving as a required pilot flightcrew member for a part 121, 125, or 135 operator, must be qualified in accordance with part 61 and, as applicable, the training, testing, and qualification provisions of subpart K of this part, part 121, 125, or 135 of this chapter that apply to the operation; or (B) Each person acting as a required pilot flightcrew member for a foreign air carrier subject to part 129, or any person serving as a required pilot flightcrew member of a foreign registered aircraft, must be qualified in accordance with the training requirements of the civil aviation authority of the State of the operator for the EFVS operation to be conducted. (vii) A person conducting operations under subpart K of this part must conduct the operation in accordance with management specifications authorizing the use of EFVS. (viii) A person conducting operations under part 121, 129, or 135 of this chapter must conduct the operation in accordance with operations specifications authorizing the use of EFVS. (ix) A person conducting operations under part 125 of this chapter must conduct the operation in accordance with operations specifications authorizing the use of EFVS or, for a holder of a part 125 letter of deviation authority, a letter of authorization for the use of EFVS. (x) A person conducting an EFVS operation during an authorized Category II or Category III operation must conduct the operation in accordance with operations specifications, management specifications, or a letter of authorization authorizing EFVS operations during authorized Category II or Category III operations. (3) Visibility and Visual Reference Requirements. No pilot operating under this section or § 121.651, § 125.381, or § 135.225 of this chapter may continue an approach below the authorized MDA or continue an approach below the authorized DA/DH and land unless: (i) The pilot determines that the enhanced flight visibility observed by use of an EFVS is not less than the visibility prescribed in the instrument approach procedure being used. (ii) From the authorized MDA or DA/DH to 100 feet above the touchdown zone elevation of the runway of intended landing, any approach light system or both the runway threshold and the touchdown zone are distinctly visible and identifiable to the pilot using an EFVS. (A) The pilot must identify the runway threshold using at least one of the following visual references- (1) The beginning of the runway landing surface; (2) The threshold lights; or (3) The runway end identifier lights. (B) The pilot must identify the touchdown zone using at least one of the following visual references—",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.D",
         "IR.VI.E"
       ]
@@ -2538,6 +2585,8 @@
       "page_end": 0,
       "text": "being used. (ii) From the authorized MDA or DA/DH to 100 feet above the touchdown zone elevation of the runway of intended landing, any approach light system or both the runway threshold and the touchdown zone are distinctly visible and identifiable to the pilot using an EFVS. (A) The pilot must identify the runway threshold using at least one of the following visual references- (1) The beginning of the runway landing surface; (2) The threshold lights; or (3) The runway end identifier lights. (B) The pilot must identify the touchdown zone using at least one of the following visual references— (1) The runway touchdown zone landing surface; (2) The touchdown zone lights; (3) The touchdown zone markings; or (4) The runway lights. (iii) At 100 feet above the touchdown zone elevation of the runway of intended landing and below that altitude, the flight visibility must be sufficient for one of the following visual references to be distinctly visible and identifiable to the pilot without reliance on the EFVS— (A) The runway threshold; (B) The lights or markings of the threshold; (C) The runway touchdown zone landing surface; or (D) The lights or markings of the touchdown zone. (4) Compliance Date. Beginning on March 13, 2018, a person conducting an EFVS operation to 100 feet above the touchdown zone elevation must comply with the requirements of paragraph (b) of this section.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -2812,6 +2861,8 @@
       "page_end": 0,
       "text": "(d) Except as provided in § 91.176 of this part or unless otherwise authorized by the Administrator, no pilot operating an aircraft in a Category II or Category III approach that provides and requires the use of a DA/DH may continue the approach below the authorized decision height unless the following conditions are met: (1) The aircraft is in a position from which a descent to a landing on the intended runway can be made at a normal rate of descent using normal maneuvers, and where that descent rate will allow touchdown to occur within the touchdown zone of the runway of intended landing. (2) At least one of the following visual references for the intended runway is distinctly visible and identifiable to the pilot: (i) The approach light system, except that the pilot may not descend below 100 feet above the touchdown zone elevation using the approach lights as a reference unless the red terminating bars or the red side row bars are also distinctly visible and identifiable. (ii) The threshold. (iii) The threshold markings. (iv) The threshold lights. (v) The touchdown zone or touchdown zone markings. (vi) The touchdown zone lights.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -3071,6 +3122,8 @@
       "page_end": 0,
       "text": "(h) Night vision goggle operations. For night vision goggle operations, the following instruments and equipment must be installed in the aircraft, functioning in a normal manner, and approved for use by the FAA: (1) Instruments and equipment specified in paragraph (b) of this section, instruments and equipment specified in paragraph (c) of this section; (2) Night vision goggles; (3) Interior and exterior aircraft lighting system required for night vision goggle operations; (4) Two-way radio communications system; (5) Gyroscopic pitch and bank indicator (artificial horizon); (6) Generator or alternator of adequate capacity for the required instruments and equipment; and (7) Radar altimeter.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.II.B",
         "IR.VIII.A"
       ]
@@ -3193,7 +3246,9 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(a) General. No person may operate a civil aircraft of U.S. registry— (1) At cabin pressure altitudes above 12,500 feet (MSL) up to and including 14,000 feet (MSL) unless the required minimum flight crew is provided with and uses supplemental oxygen for that part of the flight at those altitudes that is of more than 30 minutes duration; (2) At cabin pressure altitudes above 14,000 feet (MSL) unless the required minimum flight crew is provided with and uses supplemental oxygen during the entire flight time at those altitudes; and (3) At cabin pressure altitudes above 15,000 feet (MSL) unless each occupant of the aircraft is provided with supplemental oxygen.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "CA.VIII.A"
+      ]
     },
     {
       "id": "cfr-91-0254",
@@ -3205,7 +3260,9 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(b) Pressurized cabin aircraft. (1) No person may operate a civil aircraft of U.S. registry with a pressurized cabin— (i) At flight altitudes above flight level 250 unless at least a 10-minute supply of supplemental oxygen, in addition to any oxygen required to satisfy paragraph (a) of this section, is available for each occupant of the aircraft for use in the event that a descent is necessitated by loss of cabin pressurization; and (ii) At flight altitudes above flight level 350 unless one pilot at the controls of the airplane is wearing and using an oxygen mask that is secured and sealed and that either supplies oxygen at all times or automatically supplies oxygen whenever the cabin pressure altitude of the airplane exceeds 14,000 feet (MSL), except that the one pilot need not wear and use an oxygen mask while at or below flight level 410 if there are two pilots at the controls and each pilot has a quick-donning type of oxygen mask that can be placed on the face with one hand from the ready position within 5 seconds, supplying oxygen and properly secured and sealed. (2) Notwithstanding paragraph (b)(1)(ii) of this section, if for any reason at any time it is necessary for one pilot to leave the controls of the aircraft when operating at flight altitudes above flight level 350, the remaining pilot at the controls shall put on and use an oxygen mask until the other pilot has returned to that crewmember's station.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "CA.VIII.A"
+      ]
     },
     {
       "id": "cfr-91-0255",
@@ -3387,7 +3444,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(b) Each altitude alerting system or device required by paragraph (a) of this section must be able to— (1) Alert the pilot— (i) Upon approaching a preselected altitude in either ascent or descent, by a sequence of both aural and visual signals in sufficient time to establish level flight at that preselected altitude; or (ii) Upon approaching a preselected altitude in either ascent or descent, by a sequence of visual signals in sufficient time to establish level flight at that preselected altitude, and when deviating above and below that preselected altitude, by an aural signal; (2) Provide the required signals from sea level to the highest operating altitude approved for the airplane in which it is installed; (3) Preselect altitudes in increments that are commensurate with the altitudes at which the aircraft is operated; (4) Be tested without special equipment to determine proper operation of the alerting signals; and (5) Accept necessary barometric pressure settings if the system or device operates on barometric pressure. However, for operation below 3,000 feet AGL, the system or device need only provide one signal, either visual or aural, to comply with this paragraph. A radio altimeter may be included to provide the signal if the operator has an approved procedure for its use to determine DA/DH or MDA, as appropriate.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0269",
@@ -3835,7 +3895,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(a) No person may operate a civil aircraft towing a glider or unpowered ultralight vehicle unless— (1) The pilot in command of the towing aircraft is qualified under § 61.69 of this chapter; (2) The towing aircraft has: (i) A standard airworthiness certificate and is equipped with a tow-hitch of a kind, and installed in a manner, that is approved by the Administrator; (ii) A special airworthiness certificate for which a type certificate has been issued, and is equipped with a tow-hitch of a kind, and installed in a manner, that is approved or otherwise authorized by the Administrator; or (iii) A special airworthiness certificate, for which the aircraft has not been previously issued a type certificate, and is equipped with a tow-hitch of a kind that is approved or otherwise acceptable to, and is installed in a manner acceptable to, the Administrator; (3) The towline used has breaking strength not less than 80 percent of the maximum certificated operating weight of the glider or unpowered ultralight vehicle and not more than twice this operating weight. However, the towline used may have a breaking strength more than twice the maximum certificated operating weight of the glider or unpowered ultralight vehicle if— (i) A safety link is installed at the point of attachment of the towline to the glider or unpowered ultralight vehicle with a breaking strength not less than 80 percent of the maximum certificated operating weight of the glider or unpowered ultralight vehicle and not greater than twice this operating weight; (ii) A safety link is installed at the point of attachment of the towline to the towing aircraft with a breaking strength greater, but not more than 25 percent greater, than that of the safety link at the towed glider or unpowered ultralight vehicle end of the towline and not greater than twice the maximum certificated operating weight of the glider or unpowered ultralight vehicle; (4) Before conducting any towing operation within the lateral boundaries of the surface areas of Class B, Class C, Class D, or Class E airspace designated for an airport, or before making each towing flight within such controlled airspace if required by ATC, the pilot in command notifies the control tower. If a control tower does not exist or is not in operation, the pilot in command must notify the FAA flight service station serving that controlled airspace before conducting any towing operations in that airspace; and (5) The pilots of the towing aircraft and the glider or unpowered ultralight vehicle have agreed upon a general course of action, including takeoff and release signals, airspeeds, and emergency procedures for each pilot.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0306",
@@ -5252,6 +5315,8 @@
       "page_end": 0,
       "text": "(a) Except as provided in paragraphs (c), (d), and (f) of this section, no person operating under this subpart may take off an airplane for a flight over water more than 30 minutes flying time or 100 nautical miles from the nearest shore unless it has at least the following operable equipment: (1) Radio communication equipment appropriate to the facilities to be used and able to transmit to, and receive from, at least one communication facility from any place along the route: (i) Two transmitters. (ii) Two microphones. (iii) Two headsets or one headset and one speaker. (iv) Two independent receivers. (2) Appropriate electronic navigational equipment consisting of at least two independent electronic navigation units capable of providing the pilot with the information necessary to navigate the airplane within the airspace assigned by air traffic control. However, a receiver that can receive both communications and required navigational signals may be used in place of a separate communications receiver and a separate navigational signal receiver or unit.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.II.B",
         "IR.III.A"
       ]
@@ -5316,7 +5381,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(f) Notwithstanding the requirements in paragraph (a)(2) of this section, a person may operate in the Gulf of Mexico, the Caribbean Sea, and the Atlantic Ocean west of a line which extends from 44°47′00″ N / 67°00′00″ W to 39°00′00″ N / 67°00′00″ W to 38°30′00″ N / 60°00′00″ W south along the 60°00′00″ W longitude line to the point where the line intersects with the northern coast of South America, when: (1) A single long-range navigation system is installed, operational, and appropriate for the route; and (2) Flight conditions and the aircraft's capabilities are such that no more than a 30-minute gap in two-way radio very high frequency communications is expected to exist.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0426",
@@ -5645,6 +5713,8 @@
       "page_end": 0,
       "text": "(d) If current weather reports and briefing information relied upon by the pilot in command indicate that the forecast icing conditions that would otherwise prohibit the flight will not be encountered during the flight because of changed weather conditions since the forecast, the restrictions in paragraphs (b) and (c) of this section based on forecast conditions do not apply.",
       "related_acs_codes": [
+        "PA.I.C",
+        "CA.I.C",
         "IR.I.B"
       ]
     },
@@ -5844,6 +5914,8 @@
       "page_end": 0,
       "text": "(b) No person may operate a turbine-engine-powered transport category airplane certificated after September 30, 1958, contrary to the Airplane Flight Manual, or take off that airplane unless— (1) The takeoff weight does not exceed the takeoff weight specified in the Airplane Flight Manual for the elevation of the airport and for the ambient temperature existing at the time of takeoff; (2) Normal consumption of fuel and oil in flight to the airport of intended landing and to the alternate airports will leave a weight on arrival not in excess of the landing weight specified in the Airplane Flight Manual for the elevation of each of the airports involved and for the ambient temperatures expected at the time of landing; (3) The takeoff weight does not exceed the weight shown in the Airplane Flight Manual to correspond with the minimum distances required for takeoff, considering the elevation of the airport, the runway to be used, the effective runway gradient, the ambient temperature and wind component at the time of takeoff, and, if operating limitations exist for the minimum distances required for takeoff from wet runways, the runway surface condition (dry or wet). Wet runway distances associated with grooved or porous friction course runways, if provided in the Airplane Flight Manual, may be used only for runways that are grooved or treated with a porous friction course (PFC) overlay, and that the operator determines are designed, constructed, and maintained in a manner acceptable to the Administrator. (4) Where the takeoff distance includes a clearway, the clearway distance is not greater than one-half of— (i) The takeoff run, in the case of airplanes certificated after September 30, 1958, and before August 30, 1959; or (ii) The runway length, in the case of airplanes certificated after August 29, 1959.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E",
         "IR.VII.C"
       ]
@@ -5918,7 +5990,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(a) No holder of an air carrier operating certificate or an operating certificate may conduct any operation under this part with an aircraft listed in the holder's operations specifications or current list of aircraft used in air transportation unless that aircraft complies with any applicable flight recorder and cockpit voice recorder requirements of the part under which its certificate is issued except that the operator may— (1) Ferry an aircraft with an inoperative flight recorder or cockpit voice recorder from a place where repair or replacement cannot be made to a place where they can be made; (2) Continue a flight as originally planned, if the flight recorder or cockpit voice recorder becomes inoperative after the aircraft has taken off; (3) Conduct an airworthiness flight test during which the flight recorder or cockpit voice recorder is turned off to test it or to test any communications or electrical equipment installed in the aircraft; or (4) Ferry a newly acquired aircraft from the place where possession of it is taken to a place where the flight recorder or cockpit voice recorder is to be installed.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0475",
@@ -5931,6 +6006,8 @@
       "page_end": 0,
       "text": "(b) Notwithstanding paragraphs (c) and (e) of this section, an operator other than the holder of an air carrier or a commercial operator certificate may— (1) Ferry an aircraft with an inoperative flight recorder or cockpit voice recorder from a place where repair or replacement cannot be made to a place where they can be made; (2) Continue a flight as originally planned if the flight recorder or cockpit voice recorder becomes inoperative after the aircraft has taken off; (3) Conduct an airworthiness flight test during which the flight recorder or cockpit voice recorder is turned off to test it or to test any communications or electrical equipment installed in the aircraft; (4) Ferry a newly acquired aircraft from a place where possession of it was taken to a place where the flight recorder or cockpit voice recorder is to be installed; or (5) Operate an aircraft: (i) For not more than 15 days while the flight recorder and/or cockpit voice recorder is inoperative and/or removed for repair provided that the aircraft maintenance records contain an entry that indicates the date of failure, and a placard is located in view of the pilot to show that the flight recorder or cockpit voice recorder is inoperative. (ii) For not more than an additional 15 days, provided that the requirements in paragraph (b)(5)(i) are met and that a certificated pilot, or a certificated person authorized to return an aircraft to service under § 43.7 of this chapter, certifies in the aircraft maintenance records that additional time is required to complete repairs or obtain a replacement unit. (c)(1) No person may operate a U.S. civil registered, multiengine, turbine-powered airplane or rotorcraft having a passenger seating configuration, excluding any pilot seats of 10 or more that has been manufactured after October 11, 1991, unless it is equipped with one or more approved flight recorders that utilize a digital method of recording and storing data and a method of readily retrieving that data from the storage medium, that are capable of recording the data specified in appendix E to this part, for an airplane, or appendix F to this part, for a rotorcraft, of this part within the range, accuracy, and recording interval specified, and that are capable of retaining no less than 8 hours of aircraft operation. (2) All airplanes subject to paragraph (c)(1) of this section that are manufactured before April 7, 2010, by April 7, 2012, must meet the requirements of § 23.1459(a)(7) or § 25.1459(a)(8) of this chapter, as applicable. (3) All airplanes and rotorcraft subject to paragraph (c)(1) of this section that are manufactured on or after April 7, 2010, must meet the flight data recorder requirements of § 23.1459, § 25.1459, § 27.1459, or § 29.1459 of this chapter, as applicable, and retain at least the last 25 hours of recorded information using a recorder that meets the standards of TSO-C124a, or later revision. (d) Whenever a flight recorder, required by this section, is installed, it must be operated continuously from the instant the airplane begins the takeoff roll or the rotorcraft begins lift-off until the airplane has completed the landing roll or the rotorcraft has landed at its destination. (e) Unless otherwise authorized by the Administrator, after October 11, 1991, no person may operate a U.S. civil registered multiengine, turbine-powered airplane or rotorcraft having a passenger seating configuration of six passengers or more and for which two pilots are required by type certification or operating rule unless it is equipped with an approved cockpit voice recorder that: (1) Is installed in compliance with § 23.1457(a)(1) and (2), (b), (c), (d)(1)(i), (2) and (3), (e), (f), and (g); § 25.1457(a)(1) and (2), (b), (c), (d)(1)(i), (2) and (3), (e), (f), and (g); § 27.1457(a)(1) and (2), (b), (c), (d)(1)(i), (2) and (3), (e), (f), and (g); or § 29.1457(a)(1) and (2), (b), (c), (d)(1)(i), (2) and (3), (e), (f), and (g) of this chapter, as applicable; and (2) Is operated continuously from the use of the checklist before the flight to completion of the final checklist at the end of the flight. (f) In complying with this section, an approved cockpit voice recorder having an erasure feature may be",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E",
         "IR.VII.C"
       ]
@@ -5958,6 +6035,10 @@
       "page_end": 0,
       "text": "(a) General. The holder of an air carrier operating certificate or an operating certificate issued under part 125 may conduct a ferry flight of a four-engine airplane or a turbine-engine-powered airplane equipped with three engines, with one engine inoperative, to a base for the purpose of repairing that engine subject to the following: (1) The airplane model has been test flown and found satisfactory for safe flight in accordance with paragraph (b) or (c) of this section, as appropriate. However, each operator who before November 19, 1966, has shown that a model of airplane with an engine inoperative is satisfactory for safe flight by a test flight conducted in accordance with performance data contained in the applicable Airplane Flight Manual under paragraph (a)(2) of this section need not repeat the test flight for that model. (2) The approved Airplane Flight Manual contains the following performance data and the flight is conducted in accordance with that data: (i) Maximum weight. (ii) Center of gravity limits. (iii) Configuration of the inoperative propeller (if applicable). (iv) Runway length for takeoff (including temperature accountability). (v) Altitude range. (vi) Certificate limitations. (vii) Ranges of operational limits. (viii) Performance information. (ix) Operating procedures. (3) The operator has FAA approved procedures for the safe operation of the airplane, including specific requirements for— (i) Limiting the operating weight on any ferry flight to the minimum necessary for the flight plus the necessary reserve fuel load; (ii) A limitation that takeoffs must be made from dry runways unless, based on a showing of actual operating takeoff techniques on wet runways with one engine inoperative, takeoffs with full controllability from wet runways have been approved for the specific model aircraft and included in the Airplane Flight Manual: (iii) Operations from airports where the runways may require a takeoff or approach over populated areas; and (iv) Inspection procedures for determining the operating condition of the operative engines. (4) No person may take off an airplane under this section if— (i) The initial climb is over thickly populated areas; or (ii) Weather conditions at the takeoff or destination airport are less than those required for VFR flight. (5) Persons other than required flight crewmembers shall not be carried during the flight. (6) No person may use a flight crewmember for flight under this section unless that crewmember is thoroughly familiar with the operating procedures for one-engine inoperative ferry flight contained in the certificate holder's manual and the limitations and performance information in the Airplane Flight Manual.",
       "related_acs_codes": [
+        "PA.I.C",
+        "PA.III.A",
+        "CA.I.C",
+        "CA.III.A",
         "IR.I.B",
         "IR.VII.C"
       ]
@@ -8199,7 +8280,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(b) Except as provided in paragraph (d) of this section, each program manager must have adequate procedures established for locating each flight, for which a flight plan is not filed, that— (1) Provide the program manager with at least the information required to be included in a VFR flight plan; (2) Provide for timely notification of an FAA facility or search and rescue facility, if an aircraft is overdue or missing; and (3) Provide the program manager with the location, date, and estimated time for reestablishing radio or telephone communications, if the flight will operate in an area where communications cannot be maintained.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0662",
@@ -8393,6 +8477,8 @@
       "page_end": 0,
       "text": "(b) Except as provided in paragraph (c) of this section, no program manager or any other person may permit a turbine engine powered large transport category airplane on a program flight to take off that airplane unless its weight on arrival, allowing for normal consumption of fuel and oil in flight (in accordance with the landing distance in the Airplane Flight Manual for the elevation of the destination airport and the wind conditions expected there at the time of landing), would allow a full stop landing at the intended destination airport within 60 percent of the effective length of each runway described below from a point 50 feet above the intersection of the obstruction clearance plane and the runway. For the purpose of determining the allowable landing weight at the destination airport, the following is assumed: (1) The airplane is landed on the most favorable runway and in the most favorable direction, in still air. (2) The airplane is landed on the most suitable runway considering the probable wind velocity and direction and the ground handling characteristics of that airplane, and considering other conditions such as landing aids and terrain.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E",
         "IR.VII.C"
       ]
@@ -8408,6 +8494,8 @@
       "page_end": 0,
       "text": "(c) A program manager or other person flying a turbine engine powered large transport category airplane on a program flight may permit that airplane to take off at a weight in excess of that allowed by paragraph (b) of this section if all of the following conditions exist: (1) The operation is conducted in accordance with an approved Destination Airport Analysis in that person's program operating manual that contains the elements listed in § 91.1025(o). (2) The airplane's weight on arrival, allowing for normal consumption of fuel and oil in flight (in accordance with the landing distance in the Airplane Flight Manual for the elevation of the destination airport and the wind conditions expected there at the time of landing), would allow a full stop landing at the intended destination airport within 80 percent of the effective length of each runway described below from a point 50 feet above the intersection of the obstruction clearance plane and the runway. For the purpose of determining the allowable landing weight at the destination airport, the following is assumed: (i) The airplane is landed on the most favorable runway and in the most favorable direction, in still air. (ii) The airplane is landed on the most suitable runway considering the probable wind velocity and direction and the ground handling characteristics of that airplane, and considering other conditions such as landing aids and terrain. (3) The operation is authorized by management specifications.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E",
         "IR.VII.C"
       ]
@@ -8438,6 +8526,8 @@
       "page_end": 0,
       "text": "(e) Unless, based on a showing of actual operating landing techniques on wet runways, a shorter landing distance (but never less than that required by paragraph (b) or (c) of this section) has been approved for a specific type and model airplane and included in the Airplane Flight Manual, no person may take off a turbojet airplane when the appropriate weather reports or forecasts, or any combination of them, indicate that the runways at the destination or alternate airport may be wet or slippery at the estimated time of arrival unless the effective runway length at the destination airport is at least 115 percent of the runway length required under paragraph (b) or (c) of this section.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -8818,6 +8908,8 @@
       "page_end": 0,
       "text": "(a) If the second in command of a fixed-wing program aircraft has fewer than 100 hours of flight time as second in command flying in the aircraft make and model and, if a type rating is required, in the type aircraft being flown, and the pilot in command is not an appropriately qualified check pilot, the pilot in command shall make all takeoffs and landings in any of the following situations: (1) Landings at the destination airport when a Destination Airport Analysis is required by § 91.1037(c); and (2) In any of the following conditions: (i) The prevailing visibility for the airport is at or below\n3/4 mile. (ii) The runway visual range for the runway to be used is at or below 4,000 feet. (iii) The runway to be used has water, snow, slush, ice or similar contamination that may adversely affect aircraft performance. (iv) The braking action on the runway to be used is reported to be less than “good.” (v) The crosswind component for the runway to be used is in excess of 15 knots. (vi) Windshear is reported in the vicinity of the airport. (vii) Any other condition in which the pilot in command determines it to be prudent to exercise the pilot in command's authority.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.VI.E"
       ]
     },
@@ -9758,7 +9850,9 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(d) Crewmembers who serve in operations above 25,000 feet must receive instruction in the following: (1) Respiration. (2) Hypoxia. (3) Duration of consciousness without supplemental oxygen at altitude. (4) Gas expansion. (5) Gas bubble formation. (6) Physical phenomena and incidents of decompression.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "CA.VIII.A"
+      ]
     },
     {
       "id": "cfr-91-0788",
@@ -10227,6 +10321,8 @@
       "page_end": 0,
       "text": "Initial, transition, and upgrade ground training for pilots must include instruction in at least the following, as applicable to their duties: (a) General subjects— (1) The program manager's flight locating procedures; (2) Principles and methods for determining weight and balance, and runway limitations for takeoff and landing; (3) Enough meteorology to ensure a practical knowledge of weather phenomena, including the principles of frontal systems, icing, fog, thunderstorms, windshear and, if appropriate, high altitude weather situations; (4) Air traffic control systems, procedures, and phraseology; (5) Navigation and the use of navigational aids, including instrument approach procedures; (6) Normal and emergency communication procedures; (7) Visual cues before and during descent below Decision Altitude or MDA; and (8) Other instructions necessary to ensure the pilot's competence.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.III.A",
         "IR.VI.E"
       ]
@@ -10241,7 +10337,10 @@
       "page_start": 0,
       "page_end": 0,
       "text": "(b) For each aircraft type— (1) A general description; (2) Performance characteristics; (3) Engines and propellers; (4) Major components; (5) Major aircraft systems (that is, flight controls, electrical, and hydraulic), other systems, as appropriate, principles of normal, abnormal, and emergency operations, appropriate procedures and limitations; (6) Knowledge and procedures for— (i) Recognizing and avoiding severe weather situations; (ii) Escaping from severe weather situations, in case of inadvertent encounters, including low-altitude windshear (except that rotorcraft pilots are not required to be trained in escaping from low-altitude windshear); (iii) Operating in or near thunderstorms (including best penetration altitudes), turbulent air (including clear air turbulence), inflight icing, hail, and other potentially hazardous meteorological conditions; and (iv) Operating airplanes during ground icing conditions, (that is, any time conditions are such that frost, ice, or snow may reasonably be expected to adhere to the aircraft), if the program manager expects to authorize takeoffs in ground icing conditions, including: (A) The use of holdover times when using deicing/anti-icing fluids; (B) Airplane deicing/anti-icing procedures, including inspection and check procedures and responsibilities; (C) Communications; (D) Airplane surface contamination (that is, adherence of frost, ice, or snow) and critical area identification, and knowledge of how contamination adversely affects airplane performance and flight characteristics; (E) Types and characteristics of deicing/anti-icing fluids, if used by the program manager; (F) Cold weather preflight inspection procedures; (G) Techniques for recognizing contamination on the airplane; (7) Operating limitations; (8) Fuel consumption and cruise control; (9) Flight planning; (10) Each normal and emergency procedure; and (11) The approved Aircraft Flight Manual or equivalent.",
-      "related_acs_codes": []
+      "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A"
+      ]
     },
     {
       "id": "cfr-91-0828",
@@ -11829,6 +11928,8 @@
       "page_end": 0,
       "text": "(i) Normal takeoff with 5- and 20- degrees flaps; (ii) Takeoff engine failure with 5- and 20- degrees flaps; (iii) Takeoff engine failure on runway or rejected takeoff; (iv) Takeoff engine failure after liftoff—unable to climb (may be completed in classroom or flight training device only); (v) Steep turns; (vi) Slow flight maneuvers; (vii) One engine inoperative maneuvering with loss of directional control; (viii) Approach to stall in clean configuration and with wings level; (ix) Approach to stall in takeoff configuration with 15- to 30- degrees bank; (x) Approach to stall in landing configuration with gear down and 40-degrees of flaps; (xi) Accelerated stall with no flaps; (xii) Emergency descent at low speed; (xiii) Emergency descent at high speed; (xiv) Unusual attitude recovery with the nose high; (xv) Unusual attitude recovery with the nose low; (xvi) Normal landing with 20- and 40- degrees flaps; (xvii) Go around and rejected landing; (xviii) No flap or 5- degrees flaps landing; (xix) One engine inoperative landing with 5- and 20- degrees flaps; (xx) Crosswind landing; (xxi) Instrument landing system (ILS) and missed approach ; (xxii) Two engine missed approach; (xxiii) One engine inoperative ILS and missed approach; (xxiv) One engine inoperative missed approach; (xxv) Non-precision and missed approach; (xxvi) Non-precision continuous descent final approach and missed approach; (xxvii) One engine inoperative non-precision and missed approach; (xxviii) One engine inoperative non-precision CDFA and missed approach; (xxix) Circling approach at weather minimums; (xxx) One engine inoperative circling approach at weather minimums. (3) Flight training must include a final phase check sufficient to document pilot proficiency in the flight training maneuver profiles at the completion of training; and (4) Differences training for applicable MU-2B model variants sufficient to ensure pilot proficiency in each model operated. Current MU-2B differences requirements are specified in § 91.1707(c). A person must complete Differences training if a person operates more than one MU-2B model as specified in § 91.1707(c). Differences training between the factory type design K and M models of the MU-2B airplane, and the factory type design J and L models of the MU-2B airplane, may be accomplished with Level A training. All other factory type design differences training must be accomplished with Level B training unless otherwise specified in § 91.1707(c) . A Level A or B differences training is not a recurring annual requirement. Once a person has completed Initial Level A or B Differences training between the applicable different models, no additional differences training between those models is required. (5) Icing training sufficient to ensure pilot knowledge and safe operation of the MU-2B aircraft in icing conditions as established by the FAA; (6) Ground and flight training programs must include training hours identified by § 91.1707(a) for ground instruction, § 91.1707(b) for flight instruction, and § 91.1707(c) for differences training. (i) No training credit is given for second-in-command training and no credit is given for right seat time under this program. Only the sole manipulator of the controls of the MU-2B airplane, flight training device, or Level C or D simulator can receive training credit under this program; (ii) An MU-2B airplane must be operated in accordance with an FAA approved MU-2B training program that meets the standards of this subpart and the training hours in § 91.1707. (7) Endorsements given for compliance with paragraph (f) of this section must be appropriate to the content of that specific MU-2B training program's compliance with standards of this subpart.",
       "related_acs_codes": [
+        "PA.III.A",
+        "CA.III.A",
         "IR.III.A",
         "IR.VI.A",
         "IR.VI.B",

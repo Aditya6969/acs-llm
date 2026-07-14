@@ -1,4 +1,5 @@
-"""Parses the Instrument Rating - Airplane ACS PDF (FAA-S-ACS-8C) into the
+"""Parses FAA ACS PDFs (Private FAA-S-ACS-6C, Commercial FAA-S-ACS-7B,
+Instrument FAA-S-ACS-8C -- all share the modern ACS layout) into the
 Area of Operation -> Task -> Element tree defined in pipeline.schema.
 
 Calibrated against the actual document layout:
@@ -11,7 +12,11 @@ Calibrated against the actual document layout:
   - "Skills: The applicant exhibits the skill to:"
   - Element lines coded like "IR.I.C.K1", with sub-bullets like "IR.I.C.K1a"
 
-The document also contains a Table of Contents (which repeats "Area of
+Each rating uses its own code prefix (IR., PA., CA., ...); rather than hardcode
+the mapping, the parser auto-detects the prefix from the document's own element
+lines in a first pass (see _detect_prefix).
+
+The documents also contain a Table of Contents (which repeats "Area of
 Operation"/"Task" headers with dot-leader page numbers, no References/
 Knowledge/etc.) and Appendices after the last Area of Operation. TOC-derived
 tasks are dropped because they never accumulate elements; parsing stops
@@ -20,11 +25,11 @@ outright at the first "Appendix N:" marker.
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 import pdfplumber
 
 from pipeline.schema import AcsDocument, AreaOfOperation, Element, ElementKind, Task
-from pipeline.sources import get_source
 
 AREA_RE = re.compile(r"^Area of Operation ([IVXLC]+)\.\s+(.+)$")
 TASK_RE = re.compile(r"^Task ([A-Z])\.\s+(.+)$")
@@ -35,9 +40,11 @@ KNOWLEDGE_RE = re.compile(r"^Knowledge:\s*(.*)$")
 SKILLS_RE = re.compile(r"^Skills:\s*(.*)$")
 RISK_STANDALONE_RE = re.compile(r"^Risk\s*$")
 MANAGEMENT_RE = re.compile(r"^Management:\s*(.*)$")
-ELEMENT_RE = re.compile(r"^(IR\.[IVXLC]+\.[A-Z]\.([KRS])\d+[a-z]?)\s+(.*)$")
+GENERIC_ELEMENT_RE = re.compile(r"^([A-Z]{2,4})\.[IVXLC]+\.[A-Z]\.[KRS]\d+[a-z]?\s")
 APPENDIX_RE = re.compile(r"^Appendix \d+:")
-FOOTER_RE = re.compile(r"^Instrument Rating.*\(FAA-S-ACS-8C\)\s*\S*$")
+# The parenthesized doc number, e.g. "(FAA-S-ACS-8C)" -- present in every page
+# footer (and nowhere in task content, where references cite the bare number).
+DOC_NUMBER_RE = re.compile(r"\(FAA-S-ACS-\w+\)")
 
 _KIND_BY_LETTER = {"K": ElementKind.KNOWLEDGE, "R": ElementKind.RISK_MANAGEMENT, "S": ElementKind.SKILL}
 
@@ -57,13 +64,31 @@ def _extract_lines(pdf_path) -> list[str]:
             text = page.extract_text() or ""
             for raw_line in text.split("\n"):
                 line = clean_text(raw_line)
-                if line and not FOOTER_RE.match(line):
+                # Page footers ("Instrument Rating ... (FAA-S-ACS-8C) 5-2") are the
+                # only lines carrying the parenthesized doc number; drop them so they
+                # don't get appended to whatever element/references buffer is open.
+                if line and not DOC_NUMBER_RE.search(line):
                     lines.append(line)
     return lines
 
 
-def parse_acs_pdf(pdf_path) -> AcsDocument:
+def _detect_prefix(lines: list[str]) -> str:
+    """Discovers the rating's element-code prefix (IR, PA, CA, ...) from the
+    document's own element lines instead of hardcoding a doc-number -> prefix map."""
+    counts = Counter()
+    for line in lines:
+        m = GENERIC_ELEMENT_RE.match(line)
+        if m:
+            counts[m.group(1)] += 1
+    if not counts:
+        raise ValueError("No ACS element codes found -- is this an ACS PDF?")
+    return counts.most_common(1)[0][0]
+
+
+def parse_acs_pdf(pdf_path, source_id: str, title: str) -> AcsDocument:
     lines = _extract_lines(pdf_path)
+    prefix = _detect_prefix(lines)
+    element_re = re.compile(rf"^({re.escape(prefix)}\.[IVXLC]+\.[A-Z]\.([KRS])\d+[a-z]?)\s+(.*)$")
 
     areas: dict[str, AreaOfOperation] = {}
     area_order: list[str] = []
@@ -93,13 +118,13 @@ def parse_acs_pdf(pdf_path) -> AcsDocument:
 
         m = AREA_RE.match(line)
         if m:
-            roman, title = m.group(1), m.group(2)
-            code = f"IR.{roman}"
+            roman, area_title = m.group(1), m.group(2)
+            code = f"{prefix}.{roman}"
             if code != current_area_code:
                 flush_task()
                 current_area_code = code
                 if code not in areas:
-                    areas[code] = AreaOfOperation(code=code, title=title)
+                    areas[code] = AreaOfOperation(code=code, title=area_title)
                     area_order.append(code)
             open_field = None
             continue
@@ -107,8 +132,8 @@ def parse_acs_pdf(pdf_path) -> AcsDocument:
         m = TASK_RE.match(line)
         if m and current_area_code:
             flush_task()
-            letter, title = m.group(1), m.group(2)
-            current_task = Task(code=f"{current_area_code}.{letter}", title=title)
+            letter, task_title = m.group(1), m.group(2)
+            current_task = Task(code=f"{current_area_code}.{letter}", title=task_title)
             open_field = None
             continue
 
@@ -149,7 +174,7 @@ def parse_acs_pdf(pdf_path) -> AcsDocument:
             open_field = None
             continue
 
-        m = ELEMENT_RE.match(line)
+        m = element_re.match(line)
         if m:
             code, letter, text = m.group(1), m.group(2), m.group(3)
             current_element = Element(code=code, kind=_KIND_BY_LETTER[letter], text=text)
@@ -168,18 +193,30 @@ def parse_acs_pdf(pdf_path) -> AcsDocument:
         # "note" continuations and anything with no open field are dropped
 
     return AcsDocument(
-        source_id="acs-8c",
-        title="Instrument Rating - Airplane Airman Certification Standards (FAA-S-ACS-8C)",
+        source_id=source_id,
+        title=title,
         areas=[areas[c] for c in area_order if areas[c].tasks],
     )
 
 
-def run() -> AcsDocument:
-    source = get_source("acs-8c")
-    doc = parse_acs_pdf(source.raw_path)
-    from pipeline.sources import PROCESSED_DIR
+def run() -> list[AcsDocument]:
+    from pipeline.sources import PROCESSED_DIR, SOURCES
 
-    out_path = PROCESSED_DIR / "acs" / "instrument_rating_acs.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(doc.model_dump_json(indent=2), encoding="utf-8")
-    return doc
+    out_dir = PROCESSED_DIR / "acs"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # One output file per rating, named by source id. (The pre-multi-rating name
+    # for acs-8c was instrument_rating_acs.json; clear it so acs/*.json globs
+    # elsewhere don't double-load the instrument corpus.)
+    legacy = out_dir / "instrument_rating_acs.json"
+    if legacy.exists():
+        legacy.unlink()
+
+    docs = []
+    for source in SOURCES:
+        if source.category != "acs":
+            continue
+        doc = parse_acs_pdf(source.raw_path, source.id, source.title)
+        (out_dir / f"{source.id}.json").write_text(doc.model_dump_json(indent=2), encoding="utf-8")
+        docs.append(doc)
+    return docs

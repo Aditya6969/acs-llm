@@ -44,8 +44,8 @@ def fetch(source_ids: tuple[str, ...]):
 @cli.command()
 def parse():
     """Parse the ACS PDF and chunk every handbook/regulation source."""
-    doc = parse_acs.run()
-    click.echo(f"acs-8c: {sum(len(a.tasks) for a in doc.areas)} tasks parsed")
+    for doc in parse_acs.run():
+        click.echo(f"{doc.source_id}: {sum(len(a.tasks) for a in doc.areas)} tasks parsed")
     for source in SOURCES:
         if source.parser in ("handbook", "ecfr"):
             chunked = parse_handbook.run(source.id)

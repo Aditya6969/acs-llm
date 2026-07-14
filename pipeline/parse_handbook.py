@@ -21,7 +21,9 @@ from pipeline.sources import PROCESSED_DIR, Source, get_source
 CHUNK_WORDS = 700
 OVERLAP_WORDS = 100
 
-CHAPTER_RE = re.compile(r"^Chapter (\d+)\s*$")
+# Two heading styles across the handbooks: IFH/IPH use a bare "Chapter N" line
+# with the title on the next line; AFH uses "Chapter N: Title" on one line.
+CHAPTER_RE = re.compile(r"^Chapter (\d+)(?::\s*(.+))?\s*$")
 
 
 def _extract_pdf_pages(pdf_path) -> list[tuple[int, str]]:
@@ -46,12 +48,13 @@ def _tagged_words(pages: list[tuple[int, str]]) -> list[tuple[str, int, str]]:
             stripped = line.strip()
             m = CHAPTER_RE.match(stripped)
             if m:
-                title = ""
-                for lookahead in lines[idx + 1 : idx + 3]:
-                    lookahead = lookahead.strip()
-                    if lookahead and not CHAPTER_RE.match(lookahead):
-                        title = lookahead
-                        break
+                title = m.group(2) or ""
+                if not title:
+                    for lookahead in lines[idx + 1 : idx + 3]:
+                        lookahead = lookahead.strip()
+                        if lookahead and not CHAPTER_RE.match(lookahead):
+                            title = lookahead
+                            break
                 current_chapter = f"Chapter {m.group(1)}" + (f" - {title}" if title else "")
                 continue
             for word in stripped.split():

@@ -8,9 +8,17 @@ from pipeline.schema import AreaOfOperation, Element, Task
 router = APIRouter(prefix="/acs", tags=["acs"])
 
 
+@router.get("/ratings")
+def list_ratings():
+    return acs_store.get_ratings()
+
+
 @router.get("/areas", response_model=list[AreaOfOperation])
-def list_areas():
-    return acs_store.get_areas()
+def list_areas(rating: str):
+    areas = acs_store.get_areas(rating)
+    if areas is None:
+        raise HTTPException(status_code=404, detail=f"Unknown rating id: {rating}")
+    return areas
 
 
 @router.get("/tasks/{task_code}", response_model=Task)

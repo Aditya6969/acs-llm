@@ -150,13 +150,16 @@ def build_context(task_code: str) -> tuple[str, dict[str, dict]]:
     # to distinguish e.g. "recency of experience" from any other qualifications topic.
     from pipeline import embed as embed_mod  # local import: avoids pulling Chroma/OpenAI into every api import
 
-    # Exclude the ACS corpus itself (source_id "acs-8c") from candidate hits: the
-    # query text is built from this task's own ACS element text, so without this
-    # filter the ACS elements near-perfectly match themselves and crowd out every
-    # real handbook/reg chunk from the results -- the actual cause of citations
-    # coming back empty even when clearly relevant source material exists.
+    # Exclude the ACS corpora themselves from candidate hits: the query text is
+    # built from this task's own ACS element text, so without this filter the ACS
+    # elements near-perfectly match themselves (and their siblings in the other
+    # ratings) and crowd out every real handbook/reg chunk from the results -- the
+    # actual cause of citations coming back empty even when clearly relevant
+    # source material exists.
     query_text = task.title + "\n" + "\n".join(e.text for e in task.elements)
-    hits = embed_mod.query(query_text, k=RELATED_CHUNKS_K * 4, exclude_source_ids=["acs-8c"])
+    hits = embed_mod.query(
+        query_text, k=RELATED_CHUNKS_K * 4, exclude_source_ids=acs_store.get_acs_source_ids()
+    )
 
     # tag_acs_links.py's keyword tagging is a real signal but a coarse, lossy one --
     # prefer tagged hits, but don't hard-exclude untagged chunks the semantic search
@@ -245,9 +248,22 @@ _NO_ANSWER_LEAK_RULE = (
 )
 
 
-def _tutor_system_prompt(context: str) -> str:
+# How the system prompts describe the student, keyed by ACS source id.
+_STUDENT_LABELS = {
+    "acs-6c": "private pilot applicant",
+    "acs-8c": "instrument rating student",
+    "acs-7b": "commercial pilot applicant",
+}
+
+
+def _student_label(task_code: str) -> str:
+    rating = acs_store.get_rating_for_task(task_code)
+    return _STUDENT_LABELS.get(rating["id"] if rating else "", "pilot certification student")
+
+
+def _tutor_system_prompt(context: str, student_label: str) -> str:
     return (
-        "You are a DPE-style oral examiner helping an instrument rating student prepare for "
+        f"You are a DPE-style oral examiner helping a {student_label} prepare for "
         "their checkride, focused on one ACS task at a time.\n\n"
         f"{context}\n\n"
         "Rules:\n"
@@ -266,9 +282,9 @@ def _tutor_system_prompt(context: str) -> str:
     )
 
 
-def _checkride_system_prompt(context: str, session: ChatSession) -> str:
+def _checkride_system_prompt(context: str, session: ChatSession, student_label: str) -> str:
     prompt = (
-        "You are running a SIMULATED oral checkride exam for an instrument rating student, "
+        f"You are running a SIMULATED oral checkride exam for a {student_label}, "
         "focused on one ACS task at a time. This is practice, not an official FAA evaluation and "
         "not a guarantee of checkride success -- but conduct it like a DPE actually running one: "
         "strict, no teaching, no hints.\n\n"
@@ -309,9 +325,10 @@ def _checkride_system_prompt(context: str, session: ChatSession) -> str:
 
 
 def _system_prompt(session: ChatSession, context: str) -> str:
+    student_label = _student_label(session.task_code)
     if session.mode == SessionMode.CHECKRIDE:
-        return _checkride_system_prompt(context, session)
-    return _tutor_system_prompt(context)
+        return _checkride_system_prompt(context, session, student_label)
+    return _tutor_system_prompt(context, student_label)
 
 
 def _to_api_messages(session: ChatSession, user_message: str | None) -> list[dict]:

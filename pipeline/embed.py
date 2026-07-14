@@ -44,25 +44,25 @@ class EmbeddableItem:
 
 
 def _acs_items() -> list[EmbeddableItem]:
-    path = PROCESSED_DIR / "acs" / "instrument_rating_acs.json"
-    doc = AcsDocument.model_validate_json(path.read_text(encoding="utf-8"))
     items = []
-    for area in doc.areas:
-        for task in area.tasks:
-            for element in task.elements:
-                items.append(
-                    EmbeddableItem(
-                        id=element.code,
-                        text=f"{task.title}: {element.text}",
-                        metadata={
-                            "source_id": doc.source_id,
-                            "doc_title": doc.title,
-                            "area_code": area.code,
-                            "task_code": task.code,
-                            "kind": element.kind.value,
-                        },
+    for path in sorted((PROCESSED_DIR / "acs").glob("*.json")):
+        doc = AcsDocument.model_validate_json(path.read_text(encoding="utf-8"))
+        for area in doc.areas:
+            for task in area.tasks:
+                for element in task.elements:
+                    items.append(
+                        EmbeddableItem(
+                            id=element.code,
+                            text=f"{task.title}: {element.text}",
+                            metadata={
+                                "source_id": doc.source_id,
+                                "doc_title": doc.title,
+                                "area_code": area.code,
+                                "task_code": task.code,
+                                "kind": element.kind.value,
+                            },
+                        )
                     )
-                )
     return items
 
 

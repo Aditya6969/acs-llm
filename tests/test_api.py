@@ -14,11 +14,39 @@ def test_health():
     assert resp.json() == {"status": "ok"}
 
 
-def test_list_areas():
+def test_list_ratings():
+    resp = client.get("/acs/ratings")
+    assert resp.status_code == 200
+    ratings = resp.json()
+    assert [r["id"] for r in ratings] == ["acs-6c", "acs-8c", "acs-7b"]
+    assert all(r["title"] for r in ratings)
+
+
+def test_list_areas_requires_rating():
     resp = client.get("/acs/areas")
+    assert resp.status_code == 422  # missing required query param
+
+
+def test_list_areas_unknown_rating():
+    resp = client.get("/acs/areas", params={"rating": "acs-nope"})
+    assert resp.status_code == 404
+
+
+def test_list_areas_instrument():
+    resp = client.get("/acs/areas", params={"rating": "acs-8c"})
     assert resp.status_code == 200
     areas = resp.json()
     assert len(areas) == 8
+    assert all(a["code"].startswith("IR.") for a in areas)
+
+
+def test_list_areas_private_and_commercial():
+    for rating, prefix in (("acs-6c", "PA."), ("acs-7b", "CA.")):
+        resp = client.get("/acs/areas", params={"rating": rating})
+        assert resp.status_code == 200
+        areas = resp.json()
+        assert len(areas) > 0
+        assert all(a["code"].startswith(prefix) for a in areas)
 
 
 def test_get_task():

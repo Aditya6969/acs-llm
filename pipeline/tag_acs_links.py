@@ -21,6 +21,8 @@ from pipeline.sources import PROCESSED_DIR
 REFERENCE_SOURCE_PATTERNS: dict[str, str] = {
     r"FAA-H-8083-15": "ifh-15b",
     r"FAA-H-8083-16": "iph-16b",
+    r"FAA-H-8083-3(?!\d)": "afh-3c",  # lookahead: don't match FAA-H-8083-30/-31/...
+    r"FAA-H-8083-25": "phak-25c",
     r"\bAIM\b": "aim",
     r"FAA-G-ACS-2": "acs-companion",
     r"14 CFR parts? 61": "cfr-61",
@@ -50,9 +52,11 @@ def _candidate_source_ids(references: list[str]) -> set[str]:
     }
 
 
-def _load_acs() -> AcsDocument:
-    path = PROCESSED_DIR / "acs" / "instrument_rating_acs.json"
-    return AcsDocument.model_validate_json(path.read_text(encoding="utf-8"))
+def _load_all_acs() -> list[AcsDocument]:
+    return [
+        AcsDocument.model_validate_json(path.read_text(encoding="utf-8"))
+        for path in sorted((PROCESSED_DIR / "acs").glob("*.json"))
+    ]
 
 
 def _chunk_doc_paths() -> list:
@@ -62,8 +66,12 @@ def _chunk_doc_paths() -> list:
 
 
 def run() -> dict[str, int]:
-    acs = _load_acs()
-    tasks = [(task, _task_keywords(task.title), _candidate_source_ids(task.references)) for area in acs.areas for task in area.tasks]
+    tasks = [
+        (task, _task_keywords(task.title), _candidate_source_ids(task.references))
+        for acs in _load_all_acs()
+        for area in acs.areas
+        for task in area.tasks
+    ]
 
     results: dict[str, int] = {}
     for path in _chunk_doc_paths():

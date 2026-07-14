@@ -45,3 +45,7 @@ class ChatMessageOut(BaseModel):
 
 class ChatSessionDetailOut(ChatSessionOut):
     messages: list[ChatMessageOut] = []
+    # Plan of action (null for pre-bank sessions / ratings without a bank).
+    # Contains element codes + bank question ids only -- never answer content.
+    plan: list[dict] | None = None
+    plan_index: int = 0

@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import ReviewQueue from "./ReviewQueue";
 import SessionList from "./SessionList";
 import TaskPicker from "./TaskPicker";
 
@@ -13,6 +14,27 @@ type TaskProgress = {
   elements_total: number;
 };
 type ChatSession = { id: string; task_code: string; created_at: string; updated_at: string };
+type ReviewEntry = {
+  element_code: string;
+  element_text: string;
+  kind: string | null;
+  task_code: string;
+  task_title: string;
+  score: number;
+  best_quality: string;
+  last_quality: string;
+  missed_concepts: string[];
+  times_addressed: number;
+};
+type NextTask = {
+  task_code: string;
+  task_title: string;
+  progress_pct: number;
+  elements_touched: number;
+  elements_total: number;
+  rating_id: string;
+  rating_title: string;
+} | null;
 
 async function apiFetch<T>(path: string, token: string | null): Promise<T> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -30,10 +52,12 @@ export default async function Dashboard() {
   const { getToken } = await auth();
   const token = await getToken();
 
-  const [ratings, progress, sessions] = await Promise.all([
+  const [ratings, progress, sessions, reviewQueue, nextTask] = await Promise.all([
     apiFetch<Rating[]>("/acs/ratings", token),
     apiFetch<TaskProgress[]>("/progress/tasks", token),
     apiFetch<ChatSession[]>("/chat/sessions", token),
+    apiFetch<ReviewEntry[]>("/progress/review-queue", token),
+    apiFetch<NextTask>("/progress/next", token),
   ]);
 
   const areasPerRating = await Promise.all(
@@ -46,6 +70,8 @@ export default async function Dashboard() {
   return (
     <div className="flex flex-col flex-1 items-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex w-full max-w-3xl flex-col gap-8 py-16 px-8">
+        <ReviewQueue entries={reviewQueue} nextTask={nextTask} />
+
         <TaskPicker ratings={ratings} areasByRating={areasByRating} progressByTask={progressByTask} />
 
         <SessionList sessions={sessions} />

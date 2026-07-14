@@ -9,7 +9,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routers import acs, chat, progress, search
+from api.routers import acs, chat, progress, search, voice
 
 app = FastAPI(title="ACS Readiness API", version="0.1.0")
 
@@ -27,6 +27,7 @@ app.include_router(acs.router)
 app.include_router(search.router)
 app.include_router(chat.router)
 app.include_router(progress.router)
+app.include_router(voice.router)
 
 
 @app.get("/health")

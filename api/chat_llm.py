@@ -26,7 +26,7 @@ import anthropic
 import yaml
 from dotenv import load_dotenv
 
-from api import acs_store
+from api import acs_store, question_store
 from api.models import ChatSession, MessageRole, SessionMode
 from pipeline.sources import MANIFEST_PATH
 
@@ -65,6 +65,22 @@ RECORD_PROGRESS_TOOL = {
                 "enum": ["strong", "adequate", "weak", "incorrect"],
             },
             "missed_concepts": {"type": "array", "items": {"type": "string"}},
+            "key_points_hit": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": (
+                    "Plan sessions only: ids of the assigned question's KEY POINTS the answer "
+                    "demonstrably covered."
+                ),
+            },
+            "key_points_missed": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": (
+                    "Plan sessions only: ids of the assigned question's KEY POINTS the answer "
+                    "missed or got wrong."
+                ),
+            },
             "checkride_result": {
                 "type": "string",
                 "enum": ["pass", "fail"],
@@ -324,11 +340,117 @@ def _checkride_system_prompt(context: str, session: ChatSession, student_label: 
     return prompt
 
 
+def current_plan_item(session: ChatSession) -> dict | None:
+    """The plan entry the session is currently on, or None for non-plan sessions
+    and exhausted plans."""
+    if not session.plan or session.plan_index is None:
+        return None
+    if session.plan_index >= len(session.plan):
+        return None
+    return session.plan[session.plan_index]
+
+
+def plan_attempts_for_current(session: ChatSession) -> int:
+    """How many graded answers this session has already recorded against the
+    current plan element (each element appears once per plan, so this is the
+    retry count for the element)."""
+    item = current_plan_item(session)
+    if item is None:
+        return 0
+    code = item["element_code"]
+    count = 0
+    for m in session.messages:
+        if m.role != MessageRole.ASSISTANT or not m.evaluation:
+            continue
+        if any(e.get("element_code") == code for e in m.evaluation.get("elements_addressed", [])):
+            count += 1
+    return count
+
+
+def _plan_block(session: ChatSession) -> str:
+    """The plan-of-action assignment injected into the system prompt: the current
+    element, its assigned bank question with grading key points and follow-up
+    probes, and the next assigned question so the model can transition in the
+    same message once the current element is complete. Empty string for non-plan
+    sessions (improvised fallback keeps the old behavior)."""
+    item = current_plan_item(session)
+    if item is None:
+        return ""
+    question = question_store.get_question(item["question_id"])
+    element = acs_store.get_element(item["element_code"])
+    if question is None or element is None:
+        return ""
+
+    key_point_lines = "\n".join(f"  - [{kp.id}] {kp.text}" for kp in question.key_points)
+    follow_up_lines = "\n".join(f"  - {f}" for f in question.follow_ups)
+
+    next_block = "(none -- this is the final element of the session's plan)"
+    if session.plan_index + 1 < len(session.plan):
+        next_item = session.plan[session.plan_index + 1]
+        next_question = question_store.get_question(next_item["question_id"])
+        if next_question is not None:
+            next_block = f"[{next_item['element_code']}] {next_question.question}"
+
+    attempts = plan_attempts_for_current(session)
+    advance_rule = (
+        "the element is COMPLETE once you set checkride_result (pass or fail) per the retry policy"
+        if session.mode in (SessionMode.CHECKRIDE, SessionMode.MOCK_ORAL)
+        else "the element is COMPLETE when you grade the answer strong or adequate, or when this "
+        "is already the student's 3rd graded attempt on it"
+    )
+
+    return (
+        "\n\nPLAN OF ACTION (follow exactly -- the app tracks position; do not choose your own "
+        "questions or elements):\n"
+        f"CURRENT ELEMENT: [{element.code}] {element.text}\n"
+        f"ASSIGNED QUESTION: {question.question}\n"
+        f"KEY POINTS -- the complete grading checklist for this question:\n{key_point_lines}\n"
+        f"FOLLOW-UP PROBES (use these when a key point is missed):\n{follow_up_lines}\n"
+        f"Graded attempts already made on this element this session: {attempts}\n"
+        f"NEXT ASSIGNED QUESTION: {next_block}\n"
+        "Plan rules (override any conflicting question-selection rules above):\n"
+        "- If the student hasn't answered the CURRENT question yet, present the ASSIGNED QUESTION "
+        "-- you may rephrase it conversationally but keep its substance and scope identical.\n"
+        "- When grading, check the answer against each KEY POINT and report every key point id in "
+        "record_progress as key_points_hit or key_points_missed (every id, exactly once). Use "
+        "elements_addressed with the CURRENT element code only.\n"
+        f"- Advancement: {advance_rule}. When the element is complete, end your message by asking "
+        "the NEXT ASSIGNED QUESTION (verbatim substance, natural phrasing). If there is no next "
+        "question, give a brief session wrap-up instead.\n"
+        "- When the element is NOT complete, probe the missed key points using the FOLLOW-UP "
+        "PROBES (per the retry policy for this mode) -- never reveal a key point's content."
+    )
+
+
+def _mock_oral_block(session: ChatSession) -> str:
+    """Extra framing for full mock orals: the assigned cross-country scenario
+    that threads through the whole exam, plus multi-area conduct notes."""
+    rating = acs_store.get_rating_for_task(session.task_code)
+    if rating is None:
+        return ""
+    scenario = question_store.scenario_for(rating["id"], session.id.int if session.id else 0)
+    scenario_text = scenario["text"] if scenario else ""
+    return (
+        "\n\nFULL MOCK ORAL: this session simulates the COMPLETE oral exam -- the plan of action "
+        "spans every Area of Operation of the rating, not a single task. Conduct notes:\n"
+        f"- ASSIGNED SCENARIO (open the exam by presenting this, then thread questions through it "
+        f"where natural): {scenario_text}\n"
+        "- Transition between areas the way a DPE does: a one-line bridge ('Let's talk about your "
+        "avionics...'), never a meta-comment about 'the plan' or 'the app'.\n"
+        "- Relate questions to the assigned scenario whenever the element allows it; ask "
+        "standalone questions when it doesn't."
+    )
+
+
 def _system_prompt(session: ChatSession, context: str) -> str:
     student_label = _student_label(session.task_code)
-    if session.mode == SessionMode.CHECKRIDE:
-        return _checkride_system_prompt(context, session, student_label)
-    return _tutor_system_prompt(context, student_label)
+    if session.mode in (SessionMode.CHECKRIDE, SessionMode.MOCK_ORAL):
+        prompt = _checkride_system_prompt(context, session, student_label)
+        if session.mode == SessionMode.MOCK_ORAL:
+            prompt += _mock_oral_block(session)
+    else:
+        prompt = _tutor_system_prompt(context, student_label)
+    return prompt + _plan_block(session)
 
 
 def _to_api_messages(session: ChatSession, user_message: str | None) -> list[dict]:

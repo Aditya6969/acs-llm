@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 data/raw/
 data/vectorstore/
+data/tts_cache/
 .env
 uvicorn.log
 frontend-dev.log

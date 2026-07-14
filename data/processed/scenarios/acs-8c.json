@@ -1,0 +1,17 @@
+{
+  "source_id": "acs-8c",
+  "scenarios": [
+    {
+      "id": "acs-8c-scenario-1",
+      "text": "You've been assigned the following flight for today's oral: an IFR cross-country in a Cessna 182T (G1000-equipped, no known-ice equipment) from Springfield (KSGF) to St. Louis (KSTL), departing 0900 local. The forecast shows a 900-foot overcast at KSGF improving en route, scattered rain showers along the airway, freezing level at 8,000 feet, and KSTL calling 800 overcast with 2 miles in mist around your arrival time. Winds aloft at 6,000 are 240 at 25 knots."
+    },
+    {
+      "id": "acs-8c-scenario-2",
+      "text": "You've been assigned the following flight for today's oral: a night IFR cross-country in a Piper Arrow (PA-28R, six-pack instruments with a single Garmin 430W) from Wichita (KICT) to Tulsa (KTUL), departing 2000 local. Weather briefing shows a broken layer at 1,200 AGL along the entire route, tops at 7,000, isolated embedded thunderstorms 40 miles south of the airway, KTUL forecasting 600 overcast and 1.5 miles in light rain, and your alternate options all near minimums. The aircraft's VOR check was last logged 35 days ago."
+    },
+    {
+      "id": "acs-8c-scenario-3",
+      "text": "You've been assigned the following flight for today's oral: an IFR cross-country in a Cirrus SR22 (Perspective avionics, TKS anti-ice, non-FIKI) from Denver Centennial (KAPA) to Colorado Springs (KCOS), then on to Pueblo (KPUB), departing 0700 local in winter. AIRMETs Sierra and Zulu are current, mountain obscuration along the Front Range, light-to-moderate rime forecast between 9,000 and 14,000, KCOS reporting 400 overcast and 1 mile in snow, improving to marginal VFR by mid-morning."
+    }
+  ]
+}

@@ -9,6 +9,9 @@ type ElementProgress = {
   best_quality: string | null;
   last_quality: string | null;
   times_addressed: number;
+  score: number;
+  points_hit: number | null;
+  points_total: number | null;
 };
 
 type TaskProgressDetail = {
@@ -107,7 +110,10 @@ export default function ProgressDetail({
                     <span className="text-sm text-black dark:text-zinc-50">
                       [{el.element_code}] ({el.kind})
                     </span>
-                    <span className="text-xs text-zinc-500">{el.times_addressed}x</span>
+                    <span className="text-xs text-zinc-500">
+                      {el.points_total ? `${el.points_hit}/${el.points_total} pts -- ` : ""}
+                      {Math.round(el.score * 100)}% -- {el.times_addressed}x
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-zinc-500">best:</span>

@@ -147,6 +147,86 @@ def test_apply_evaluation_best_quality_does_not_regress():
     db.close()
 
 
+def test_recency_factor_boundaries():
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime(2026, 7, 14, tzinfo=timezone.utc)
+
+    def at(days):
+        return progress_service._recency_factor(now - timedelta(days=days), now=now)
+
+    assert at(0) == 1.0
+    assert at(30) == 1.0
+    assert abs(at(60) - 0.75) < 1e-9  # midpoint of the linear decay
+    assert at(90) == 0.5
+    assert at(365) == 0.5  # floor
+
+
+def test_points_based_score_beats_quality_fallback():
+    from api.models import ElementProgress
+
+    quality_only = ElementProgress(
+        user_id=FAKE_USER_ID, element_code="X", task_code="T",
+        last_quality=EvaluationQuality.ADEQUATE, best_quality=EvaluationQuality.ADEQUATE,
+        times_addressed=1,
+    )
+    assert progress_service.element_score(quality_only) == 1.0
+
+    partial_points = ElementProgress(
+        user_id=FAKE_USER_ID, element_code="X", task_code="T",
+        last_quality=EvaluationQuality.ADEQUATE, best_quality=EvaluationQuality.ADEQUATE,
+        times_addressed=1, points_hit=3, points_total=4,
+    )
+    assert progress_service.element_score(partial_points) == 0.75
+
+
+def test_apply_evaluation_keeps_best_points_ratio():
+    db = TestingSessionLocal()
+    user_id = uuid.uuid4()
+    db.add(User(id=user_id, clerk_user_id="points-user", email=""))
+    db.commit()
+
+    def ev(quality, hit, missed):
+        return {
+            "elements_addressed": [{"element_code": "IR.I.B.K2", "demonstrated": True}],
+            "overall_quality": quality,
+            "missed_concepts": ["thing"],
+            "key_points_hit": hit,
+            "key_points_missed": missed,
+        }
+
+    progress_service.apply_evaluation(db, user_id, "IR.I.B", ev("adequate", ["a", "b", "c"], ["d"]))  # 3/4
+    progress_service.apply_evaluation(db, user_id, "IR.I.B", ev("weak", ["a"], ["b", "c", "d"]))      # 1/4 -> keep 3/4
+
+    row = (
+        db.query(ElementProgress)
+        .filter(ElementProgress.user_id == user_id, ElementProgress.element_code == "IR.I.B.K2")
+        .first()
+    )
+    assert (row.points_hit, row.points_total) == (3, 4)
+    assert row.last_missed_concepts == ["thing"]
+    db.close()
+
+
+def test_review_queue_and_next_task():
+    resp = client.get("/progress/review-queue")
+    assert resp.status_code == 200
+    queue = resp.json()
+    # the seeded weak IR.I.A.R1 row must be in the queue; strong/adequate fresh rows must not
+    codes = [e["element_code"] for e in queue]
+    assert "IR.I.A.R1" in codes
+    assert "IR.I.A.K2" not in codes
+    assert queue == sorted(queue, key=lambda e: e["score"])
+
+    resp = client.get("/progress/next")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body is not None
+    # most recent activity is in the IR rating, so the recommendation stays there
+    assert body["task_code"].startswith("IR.")
+    assert body["rating_id"] == "acs-8c"
+
+
 def test_task_progress_unknown_task_404():
     resp = client.get("/progress/tasks/NOPE")
     assert resp.status_code == 404

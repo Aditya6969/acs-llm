@@ -34,6 +34,9 @@ class MessageRole(str, enum.Enum):
 class SessionMode(str, enum.Enum):
     TUTOR = "tutor"
     CHECKRIDE = "checkride"
+    # Full simulated oral: a plan of action spanning every Area of Operation of
+    # the rating (not one task), checkride-strict grading, scenario-framed.
+    MOCK_ORAL = "mock_oral"
 
 
 class ChatSession(Base):
@@ -53,6 +56,11 @@ class ChatSession(Base):
     # Set when the student explicitly ends the session (POST .../end) or the task
     # reaches 100% progress (auto-terminated in POST .../respond). Null = still open.
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Plan of action: ordered [{element_code, question_id}, ...] built at session
+    # creation from the rating's question bank (api/session_plan.py). Null = no
+    # bank for this rating; the session runs the older improvised-question flow.
+    plan: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    plan_index: Mapped[int] = mapped_column(Integer, default=0)
 
     user: Mapped[User] = relationship(back_populates="sessions")
     messages: Mapped[list["ChatMessage"]] = relationship(
@@ -104,6 +112,12 @@ class ElementProgress(Base):
     # "what did they just do" context in the UI.
     best_quality: Mapped[EvaluationQuality] = mapped_column(Enum(EvaluationQuality))
     times_addressed: Mapped[int] = mapped_column(Integer, default=1)
+    # Rubric-point results from plan sessions: the best key-point ratio ever
+    # achieved on this element (null until a bank question has been graded).
+    points_hit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    points_total: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # missed_concepts from the most recent evaluation -- feeds the review queue.
+    last_missed_concepts: Mapped[list | None] = mapped_column(JSON, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

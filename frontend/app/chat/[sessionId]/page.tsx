@@ -37,7 +37,7 @@ type TaskProgress = {
   elements_total: number;
 };
 
-type SessionMode = "tutor" | "checkride";
+type SessionMode = "tutor" | "checkride" | "mock_oral";
 
 type DebriefEntry = { element_code: string; result: string; quality: string };
 
@@ -79,6 +79,80 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [openSourcesFor, setOpenSourcesFor] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Voice: push-to-talk transcription in, spoken examiner replies out.
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const voiceOnRef = useRef(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  async function playMessageAudio(messageId: string) {
+    try {
+      const token = await getToken();
+      const res = await fetch(`${API_URL}/voice/messages/${messageId}/audio`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const url = URL.createObjectURL(await res.blob());
+      audioRef.current?.pause();
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => URL.revokeObjectURL(url);
+      await audio.play();
+    } catch {
+      // autoplay blocked or fetch failed -- text is still on screen
+    }
+  }
+
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size === 0) return;
+        setTranscribing(true);
+        try {
+          const token = await getToken();
+          const form = new FormData();
+          form.append("audio", blob, "answer.webm");
+          const res = await fetch(`${API_URL}/voice/sessions/${sessionId}/transcribe`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: form,
+          });
+          if (res.ok) {
+            const { text } = await res.json();
+            // land in the input box for review before sending (mis-transcription safety)
+            setInput((prev) => (prev ? `${prev} ${text}` : text));
+          } else {
+            alert(`Transcription failed: ${res.status}`);
+          }
+        } finally {
+          setTranscribing(false);
+        }
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch {
+      alert("Microphone access was denied or is unavailable.");
+    }
+  }
+
+  function stopRecording() {
+    recorderRef.current?.stop();
+    recorderRef.current = null;
+    setRecording(false);
+  }
 
   const debrief = useMemo(() => buildDebrief(messages), [messages]);
 
@@ -141,6 +215,7 @@ export default function ChatPage() {
           setStreamingText("");
           if (evt.task_progress) setProgress(evt.task_progress);
           if (evt.session_complete) setSessionComplete(true);
+          if (voiceOnRef.current) playMessageAudio(evt.message_id);
         }
       }
     }
@@ -224,10 +299,19 @@ export default function ChatPage() {
             disabled={!taskCode}
           >
             <span className="flex items-center gap-2 text-sm font-medium text-black dark:text-zinc-50">
-              {taskCode ? `${taskCode} -- ${taskTitle}` : "Loading..."}
+              {mode === "mock_oral"
+                ? "Full Mock Oral"
+                : taskCode
+                  ? `${taskCode} -- ${taskTitle}`
+                  : "Loading..."}
               {mode === "checkride" && (
                 <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-normal text-red-600 dark:text-red-400">
                   Checkride Mode
+                </span>
+              )}
+              {mode === "mock_oral" && (
+                <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-normal text-red-600 dark:text-red-400">
+                  Simulated Oral Exam
                 </span>
               )}
             </span>
@@ -246,6 +330,22 @@ export default function ChatPage() {
             )}
           </button>
           <button
+            onClick={() => {
+              const next = !voiceOn;
+              setVoiceOn(next);
+              voiceOnRef.current = next;
+              if (!next) audioRef.current?.pause();
+            }}
+            title={voiceOn ? "Voice replies on" : "Voice replies off"}
+            className={`h-9 shrink-0 rounded-full border px-3 text-sm ${
+              voiceOn
+                ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                : "border-black/[.08] text-black dark:border-white/[.145] dark:text-zinc-50"
+            }`}
+          >
+            {voiceOn ? "🔊" : "🔇"}
+          </button>
+          <button
             onClick={() => router.push("/dashboard")}
             className="h-9 shrink-0 rounded-full border border-black/[.08] px-4 text-sm text-black dark:border-white/[.145] dark:text-zinc-50"
           >
@@ -262,15 +362,17 @@ export default function ChatPage() {
 
         {sessionComplete && (
           <div className="rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400">
-            {mode === "checkride"
-              ? "Simulated checkride complete -- every element has been addressed. This is practice, not an official evaluation."
-              : progress && progress.progress_pct >= 100
-                ? "Task complete! Every element has been demonstrated. Session ended."
-                : "This session has ended."}
+            {mode === "mock_oral"
+              ? "Full mock oral complete -- see the debrief below. This is practice, not an official evaluation."
+              : mode === "checkride"
+                ? "Simulated checkride complete -- every element has been addressed. This is practice, not an official evaluation."
+                : progress && progress.progress_pct >= 100
+                  ? "Task complete! Every element has been demonstrated. Session ended."
+                  : "This session has ended."}
           </div>
         )}
 
-        {sessionComplete && mode === "checkride" && debrief.length > 0 && (
+        {sessionComplete && (mode === "checkride" || mode === "mock_oral") && debrief.length > 0 && (
           <div className="rounded-xl border border-black/[.08] p-4 dark:border-white/[.145]">
             <h3 className="mb-2 text-sm font-medium text-black dark:text-zinc-50">
               Debrief -- areas to review before a real checkride
@@ -378,9 +480,24 @@ export default function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isStreaming}
-              placeholder="Type your answer..."
+              placeholder={
+                recording ? "Listening..." : transcribing ? "Transcribing..." : "Type or speak your answer..."
+              }
               className="flex-1 rounded-full border border-black/[.08] px-4 py-2 dark:border-white/[.145] dark:bg-zinc-900"
             />
+            <button
+              type="button"
+              onClick={recording ? stopRecording : startRecording}
+              disabled={isStreaming || transcribing}
+              title={recording ? "Stop recording" : "Record your answer"}
+              className={`rounded-full border px-4 py-2 disabled:opacity-50 ${
+                recording
+                  ? "animate-pulse border-red-500 bg-red-500/10 text-red-600 dark:text-red-400"
+                  : "border-black/[.08] text-black dark:border-white/[.145] dark:text-zinc-50"
+              }`}
+            >
+              {recording ? "■" : "🎤"}
+            </button>
             <button
               type="submit"
               disabled={isStreaming || !input.trim()}

@@ -1,0 +1,86 @@
+[
+  {
+    "question_id": "IR.I.A.K1-q2",
+    "student_answer": "Logged time serves two main purposes: it's what you use to apply for a new certificate or rating or exercise a privilege under Part 61, and it's how you show you meet the recent flight experience requirements, like keeping current.",
+    "expected_quality": "strong",
+    "expected_points_hit": ["IR.I.A.K1-q2-kp1", "IR.I.A.K1-q2-kp2"]
+  },
+  {
+    "question_id": "IR.I.A.K1-q2",
+    "student_answer": "You use it to apply for new certificates and ratings.",
+    "expected_quality": "weak",
+    "expected_points_hit": ["IR.I.A.K1-q2-kp1"]
+  },
+  {
+    "question_id": "IR.I.A.K1-q2",
+    "student_answer": "Logged time is mainly for insurance purposes and so your flight school can bill you correctly.",
+    "expected_quality": "incorrect",
+    "expected_points_hit": []
+  },
+  {
+    "question_id": "IR.I.C.K1-q1",
+    "student_answer": "First I'd check the effective date printed at the top front of each chart to make sure it's current, since charts can be up to six months old. I'd also look at the chart bulletin section for major changes published since the chart came out. For airports and facilities, the Chart Supplement has the latest info and takes precedence over anything printed on the back of the chart if they differ.",
+    "expected_quality": "strong",
+    "expected_points_hit": ["IR.I.C.K1-q1-kp1", "IR.I.C.K1-q1-kp2", "IR.I.C.K1-q1-kp3"]
+  },
+  {
+    "question_id": "IR.I.C.K1-q1",
+    "student_answer": "I'd make sure the chart isn't expired by checking the date on it, and I'd use the Chart Supplement for current airport information.",
+    "expected_quality": "adequate",
+    "expected_points_hit": ["IR.I.C.K1-q1-kp1", "IR.I.C.K1-q1-kp3"]
+  },
+  {
+    "question_id": "IR.I.C.K1-q1",
+    "student_answer": "Charts never really expire, the terrain doesn't move. I just check NOTAMs before the flight and that covers everything.",
+    "expected_quality": "incorrect",
+    "expected_points_hit": []
+  },
+  {
+    "question_id": "IR.II.A.K1-q1",
+    "student_answer": "The key thing is that anti-ice and deice equipment isn't meant to let you cruise around in icing indefinitely -- it buys you time to get out. I'd check the systems are working before I expect to encounter icing, and if I pick up structural ice I need to act immediately. Also the boots or heated surfaces need to be used before too much ice builds up, otherwise they may not shed all of it.",
+    "expected_quality": "strong",
+    "expected_points_hit": ["IR.II.A.K1-q1-kp1", "IR.II.A.K1-q1-kp2", "IR.II.A.K1-q1-kp3", "IR.II.A.K1-q1-kp4"]
+  },
+  {
+    "question_id": "IR.II.A.K1-q1",
+    "student_answer": "Anti-ice prevents ice from forming and deice removes it after it forms. If my plane has boots I'm fine to keep flying through icing as long as they keep working.",
+    "expected_quality": "weak",
+    "expected_points_hit": []
+  },
+  {
+    "question_id": "IR.III.B.K1-q1",
+    "student_answer": "Between 6,001 and 14,000 feet the maximum holding speed is 210 knots indicated. Some holds have a charted speed restriction shown in parentheses in the pattern, and you need to be at or below it before you first cross the fix. If I can't stay within the limit I have to tell ATC immediately and ask for an alternate clearance.",
+    "expected_quality": "strong",
+    "expected_points_hit": ["IR.III.B.K1-q1-kp1", "IR.III.B.K1-q1-kp2", "IR.III.B.K1-q1-kp3"]
+  },
+  {
+    "question_id": "IR.III.B.K1-q1",
+    "student_answer": "There are maximum holding speeds that depend on altitude, and if I can't comply I should let ATC know.",
+    "expected_quality": "weak",
+    "expected_points_hit": ["IR.III.B.K1-q1-kp3"]
+  },
+  {
+    "question_id": "IR.III.B.K1-q1",
+    "student_answer": "Holding speed is whatever gives best endurance, there's no regulatory limit. ATC just expects you to slow down to whatever works for your aircraft.",
+    "expected_quality": "incorrect",
+    "expected_points_hit": []
+  },
+  {
+    "question_id": "IR.VI.B.K1-q1",
+    "student_answer": "On a PAR the controller gives you very precise guidance in both azimuth and elevation -- headings to keep you on the extended centerline and glidepath information. They tell you to anticipate glidepath interception about 10 to 30 seconds before it happens and when to start down. If you drift above or below the glidepath they tell you how far off you are. The decision height is only given if you ask for it, and if you go outside the safety limits they'll tell you to go missed unless you have the visual references.",
+    "expected_quality": "strong",
+    "expected_points_hit": ["IR.VI.B.K1-q1-kp1", "IR.VI.B.K1-q1-kp2", "IR.VI.B.K1-q1-kp3", "IR.VI.B.K1-q1-kp4", "IR.VI.B.K1-q1-kp5"]
+  },
+  {
+    "question_id": "IR.VI.B.K1-q1",
+    "student_answer": "It's a radar approach where the controller vectors you with headings to line up with the runway and gives you glidepath deviations as you descend.",
+    "expected_quality": "adequate",
+    "expected_points_hit": ["IR.VI.B.K1-q1-kp1", "IR.VI.B.K1-q1-kp4"]
+  },
+  {
+    "question_id": "IR.VI.B.K1-q1",
+    "student_answer": "PAR is when you fly the published approach plate yourself and radar just monitors you. The controller only talks to you if you go off course.",
+    "expected_quality": "incorrect",
+    "expected_points_hit": []
+  }
+]

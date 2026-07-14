@@ -7,7 +7,7 @@ import ProgressDetail from "../progress/ProgressDetail";
 
 type Task = { code: string; title: string };
 type Area = { code: string; title: string; tasks: Task[] };
-type Rating = { id: string; title: string };
+type Rating = { id: string; title: string; has_question_bank?: boolean };
 type TaskProgress = {
   task_code: string;
   task_title: string;
@@ -43,7 +43,7 @@ export default function TaskPicker({
   const rating = ratings.find((r) => r.id === selectedRating);
   const areas = areasByRating[selectedRating] ?? [];
 
-  async function startSession(taskCode: string, mode: "tutor" | "checkride") {
+  async function startSession(taskCode: string, mode: "tutor" | "checkride" | "mock_oral") {
     const key = `${taskCode}:${mode}`;
     setStartingTask(key);
     try {
@@ -71,7 +71,7 @@ export default function TaskPicker({
         <h1 className="text-2xl font-semibold text-black dark:text-zinc-50">
           {rating ? headingTitle(rating.title) : "Checkride Prep"}
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {ratings.map((r) => (
             <button
               key={r.id}
@@ -86,6 +86,17 @@ export default function TaskPicker({
               {tabTitle(r.title)}
             </button>
           ))}
+          {rating?.has_question_bank && areas[0]?.tasks[0] && (
+            <button
+              type="button"
+              onClick={() => startSession(areas[0].tasks[0].code, "mock_oral")}
+              disabled={startingTask === `${areas[0].tasks[0].code}:mock_oral`}
+              title="A full simulated oral exam covering every Area of Operation of this rating"
+              className="h-9 rounded-full border border-red-500/50 bg-red-500/5 px-4 text-sm text-red-600 disabled:opacity-50 dark:text-red-400"
+            >
+              {startingTask === `${areas[0].tasks[0].code}:mock_oral` ? "Starting..." : "Full Mock Oral"}
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,20 +1,35 @@
 # ACS Readiness LLM
 
 Building toward the product described in `product.md`: a working self-study app for
-the Instrument Rating - Airplane track. A Python pipeline pulls the approved FAA
-source documents, parses the ACS into its Area of Operation -> Task -> Element
-structure, chunks the supporting handbooks/regulations into citable text, and embeds
-all of it into a local vector store. A FastAPI backend serves that corpus, handles
-Clerk-authenticated user accounts and Postgres-backed chat sessions, and runs the
-actual tutoring loop: Claude Sonnet 5 asks ACS-aligned checkride-style questions,
-evaluates the student's answers, and streams feedback back over SSE while recording
-per-element progress, and cites the actual FAA source material (with a page-anchored
-link and a search hint) it drew on for every reply. Two session modes: **tutor**
-(teaches, gives hints, never fails anyone) and **checkride** (a strict simulated oral
-exam -- retry limits, no teaching, logged pass/fail per element, end-of-session
-debrief). A Next.js frontend ties it together: pick an ACS task and a mode, chat with
-the AI, watch your progress bars move live, leave and resume a session or end it for
-good, whenever you want.
+checkride prep across three tracks -- Private Pilot (FAA-S-ACS-6C), Instrument
+Rating (FAA-S-ACS-8C), and Commercial Pilot (FAA-S-ACS-7B), all Airplane. A Python
+pipeline pulls the approved FAA source documents, parses each ACS into its Area of
+Operation -> Task -> Element structure, chunks the supporting handbooks/regulations
+into citable text, and embeds all of it into a local vector store.
+
+The examiner is deliberately **not** an improvising LLM. An offline generation stage
+(`pipeline/generate_questions.py`, Claude Opus) builds a **question bank**: 2-3
+DPE-style oral questions per ACS element, each with an explicit grading rubric of
+key points tied to real source chunks (citations are validated -- a key point citing
+a chunk that wasn't retrieved is rejected at generation time, as is a question that
+leaks its own answer). At session time the backend builds a **plan of action** (the
+element order and assigned questions, weighted toward the student's weak/stale
+areas) and the LLM's job narrows to: present the assigned question naturally, grade
+the answer against the stored key-point checklist, probe misses with the stored
+follow-ups. Grading quality is regression-tested by a golden-answer eval harness
+(`pytest -m eval`).
+
+A FastAPI backend serves the corpus, handles Clerk-authenticated accounts and
+Postgres-backed sessions, streams Claude Sonnet 5 replies over SSE with real FAA
+source citations, and tracks readiness per element: key-points-hit ratios with
+recency decay, a review queue of missed concepts, and a recommended next task.
+Voice is built in -- push-to-talk transcription (Whisper) for answers, spoken
+examiner replies (TTS, disk-cached). Three session modes: **tutor** (teaches, never
+fails anyone), **checkride** (strict single-task simulated oral -- retry limits, no
+teaching, pass/fail per element, debrief), and **full mock oral** (the flagship: a
+scenario-framed plan of action spanning every Area of Operation of the rating, like
+the real thing). A Next.js frontend ties it together: pick a rating tab, a task and
+a mode -- or the review queue's suggestion -- and talk to the examiner.
 
 See `C:\Users\Adi\.claude\plans\glimmering-popping-cook.md` for the full design.
 
@@ -57,8 +72,19 @@ python -m pipeline.cli query "cross country fuel reserves" --source-id acs-8c -k
 ```
 
 `embed`/`query` require `OPENAI_API_KEY` (uses `text-embedding-3-small`; embedding the
-whole corpus costs about $0.02). Re-running `embed` only pays for items whose text
+whole corpus costs about $0.06). Re-running `embed` only pays for items whose text
 changed since the last run (content-hash cache at `data/vectorstore/embed_manifest.json`).
+
+```
+python -m pipeline.cli questions --rating acs-8c   # generate the question bank + rubrics
+```
+
+`questions` requires `ANTHROPIC_API_KEY` (one Claude Opus call per element; a full
+rating is ~$20-35 one-time). Output goes to `data/processed/questions/{rating}.json`
+(committed, hand-editable). A content-hash manifest makes re-runs incremental, every
+element must pass citation/answer-leak/shape validation, and the command exits
+nonzero if any element ends up without coverage. `verify` also validates bank
+structure and coverage.
 
 ### API server
 

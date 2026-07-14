@@ -46,7 +46,16 @@ def _ordered_docs() -> list[AcsDocument]:
 
 
 def get_ratings() -> list[dict]:
-    return [{"id": d.source_id, "title": d.title} for d in _ordered_docs()]
+    from api import question_store  # local: question_store imports lazily-built bank files
+
+    return [
+        {
+            "id": d.source_id,
+            "title": d.title,
+            "has_question_bank": question_store.has_bank(d.source_id),
+        }
+        for d in _ordered_docs()
+    ]
 
 
 def get_acs_source_ids() -> list[str]:

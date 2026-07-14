@@ -83,6 +83,27 @@ def embed(force: bool):
     )
 
 
+@cli.command()
+@click.option("--rating", default="acs-8c", help="Rating (ACS source id) to generate a question bank for.")
+@click.option("--force", is_flag=True, help="Regenerate every element, ignoring the content-hash manifest.")
+@click.option("--concurrency", default=6, help="Parallel generation calls.")
+def questions(rating: str, force: bool, concurrency: int):
+    """Generate the per-element question bank + grading rubrics (uses the Claude API)."""
+    from pipeline import generate_questions
+
+    stats = generate_questions.run(rating, force=force, concurrency=concurrency)
+    click.echo(
+        f"{stats['rating']}: {stats['questions_total']} questions covering "
+        f"{stats['elements_total'] - len(stats['missing_elements'])}/{stats['elements_total']} elements "
+        f"({stats['generated_this_run']} elements generated this run)"
+    )
+    if stats["missing_elements"]:
+        click.echo(f"MISSING coverage for {len(stats['missing_elements'])} elements:")
+        for code in stats["missing_elements"][:20]:
+            click.echo(f"  - {code}")
+        sys.exit(1)
+
+
 @cli.command(name="query")
 @click.argument("text")
 @click.option("-k", default=5, help="Number of results to return.")

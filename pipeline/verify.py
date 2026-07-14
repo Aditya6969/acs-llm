@@ -88,10 +88,63 @@ def check_chunked_docs() -> list[str]:
     return problems
 
 
+def check_question_banks() -> list[str]:
+    """Structural validation for generated question banks (skipped if none exist).
+    Coverage must be total: every element of the rating has >=1 question, every
+    question's element resolves, ids are consistent, and every cited chunk id
+    exists in the processed corpus."""
+    from pipeline.schema import AcsDocument, QuestionBank
+
+    problems: list[str] = []
+    questions_dir = PROCESSED_DIR / "questions"
+    if not questions_dir.exists():
+        return []
+
+    chunk_ids: set[str] = set()
+    for sub in ("handbooks", "regulations"):
+        for path in (PROCESSED_DIR / sub).glob("*.json"):
+            doc = ChunkedDocument.model_validate_json(path.read_text(encoding="utf-8"))
+            chunk_ids.update(c.id for c in doc.chunks)
+
+    for bank_path in sorted(questions_dir.glob("*.json")):
+        if bank_path.name.startswith("manifest-"):
+            continue
+        bank = QuestionBank.model_validate_json(bank_path.read_text(encoding="utf-8"))
+        acs_path = PROCESSED_DIR / "acs" / f"{bank.source_id}.json"
+        if not acs_path.exists():
+            problems.append(f"{bank.source_id}: question bank has no matching ACS document")
+            continue
+        acs = AcsDocument.model_validate_json(acs_path.read_text(encoding="utf-8"))
+        element_codes = {e.code for a in acs.areas for t in a.tasks for e in t.elements}
+
+        covered = set()
+        seen_ids = set()
+        for q in bank.questions:
+            covered.add(q.element_code)
+            if q.id in seen_ids:
+                problems.append(f"{q.id}: duplicate question id")
+            seen_ids.add(q.id)
+            if q.element_code not in element_codes:
+                problems.append(f"{q.id}: unknown element code {q.element_code}")
+            if not q.id.startswith(q.element_code + "-"):
+                problems.append(f"{q.id}: id does not match its element code")
+            for kp in q.key_points:
+                if kp.source_chunk_id not in chunk_ids:
+                    problems.append(f"{kp.id}: cites nonexistent chunk {kp.source_chunk_id}")
+        missing = element_codes - covered
+        if missing:
+            problems.append(
+                f"{bank.source_id}: {len(missing)} elements without questions "
+                f"(e.g. {sorted(missing)[:5]})"
+            )
+    return problems
+
+
 def run(check_freshness: bool = True) -> bool:
     problems: list[str] = []
     problems += check_acs_structure()
     problems += check_chunked_docs()
+    problems += check_question_banks()
     if check_freshness:
         problems += check_manifest_freshness()
 

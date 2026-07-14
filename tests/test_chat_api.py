@@ -51,6 +51,16 @@ app.dependency_overrides[get_current_user] = _override_get_current_user
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def no_plan_by_default(monkeypatch):
+    """Sessions in these tests run the improvised (plan=None) flow regardless of
+    whether a real question bank exists on disk -- plan-mode behavior gets its
+    own explicit tests with a controlled fake bank below."""
+    from api.routers import chat as chat_router
+
+    monkeypatch.setattr(chat_router.session_plan, "build_plan", lambda db, user_id, task_code: None)
+
+
 def test_create_and_list_session():
     resp = client.post("/chat/sessions", json={"task_code": "IR.I.A"})
     assert resp.status_code == 200

@@ -7,6 +7,7 @@ never changes after creation, so replays are free.
 from __future__ import annotations
 
 import functools
+import re
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
@@ -95,8 +96,17 @@ def message_audio(
         speech = _get_openai().audio.speech.create(
             model=TTS_MODEL,
             voice=TTS_VOICE,
-            input=message.content[:4000],  # tts input cap
+            input=_speakable(message.content),
         )
         cache_path.write_bytes(speech.content)
 
     return Response(content=cache_path.read_bytes(), media_type="audio/mpeg")
+
+
+def _speakable(text: str) -> str:
+    """Strip formatting the TTS voice would otherwise read out loud."""
+    text = re.sub(r"[*_`#>]", "", text)
+    text = text.replace("--", ", ")
+    text = re.sub(r"\[S\d+\]", "", text)  # citation tags
+    text = re.sub(r"\s{2,}", " ", text)
+    return text.strip()[:4000]  # tts input cap

@@ -70,6 +70,7 @@ export default function ChatPage() {
   const [progress, setProgress] = useState<TaskProgress | null>(null);
   const [showProgressDetail, setShowProgressDetail] = useState(false);
   const [sessionComplete, setSessionComplete] = useState(false);
+  const sessionCompleteRef = useRef(false);
   const [ending, setEnding] = useState(false);
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -80,78 +81,223 @@ export default function ChatPage() {
   const [openSourcesFor, setOpenSourcesFor] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Voice: push-to-talk transcription in, spoken examiner replies out.
-  const [recording, setRecording] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(false);
-  const voiceOnRef = useRef(false);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
+  // Voice mode: a hands-free loop -- the examiner speaks each reply, then the
+  // mic opens, silence (or a tap) sends the spoken answer, and the loop
+  // continues. The written transcript always keeps accumulating underneath.
+  type VoicePhase = "off" | "speaking" | "listening" | "processing";
+  const [voicePhase, setVoicePhase] = useState<VoicePhase>("off");
+  const [hideText, setHideText] = useState(false);
+  const voicePhaseRef = useRef<VoicePhase>("off");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const vadTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const discardRecordingRef = useRef(false);
 
-  async function playMessageAudio(messageId: string) {
+  function setPhase(p: VoicePhase) {
+    voicePhaseRef.current = p;
+    setVoicePhase(p);
+  }
+
+  // Tiny silent WAV: played inside the click handler that enters voice mode so
+  // the browser's autoplay policy unlocks this <audio> element for every
+  // later programmatic .play() on it.
+  const SILENT_WAV =
+    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+
+  function stopVoiceHardware() {
+    if (vadTimerRef.current) {
+      clearInterval(vadTimerRef.current);
+      vadTimerRef.current = null;
+    }
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      discardRecordingRef.current = true;
+      recorderRef.current.stop();
+    }
+    recorderRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+    }
+  }
+
+  function exitVoiceMode() {
+    stopVoiceHardware();
+    setPhase("off");
+  }
+
+  // Kill any audio/mic when the user leaves the chat page -- audio must never
+  // keep playing after navigating away.
+  useEffect(() => {
+    return () => {
+      stopVoiceHardware();
+      voicePhaseRef.current = "off";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function enterVoiceMode() {
+    // Create + unlock the shared audio element inside the user gesture.
+    if (!audioRef.current) audioRef.current = new Audio();
+    audioRef.current.src = SILENT_WAV;
+    try {
+      await audioRef.current.play();
+    } catch {
+      /* unlock best-effort */
+    }
+    setPhase("processing");
+    // Continue the string from wherever the conversation is: speak the last
+    // examiner message if there is one, otherwise just open the mic.
+    const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+    if (isStreaming) return; // done-handler will pick up the loop
+    if (lastAssistant) await speakMessage(lastAssistant.id);
+    else await startListening();
+  }
+
+  async function speakMessage(messageId: string) {
+    if (voicePhaseRef.current === "off") return;
+    setPhase("speaking");
     try {
       const token = await getToken();
       const res = await fetch(`${API_URL}/voice/messages/${messageId}/audio`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(String(res.status));
       const url = URL.createObjectURL(await res.blob());
-      audioRef.current?.pause();
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      audio.onended = () => URL.revokeObjectURL(url);
+      const audio = audioRef.current!;
+      audio.src = url;
+      audio.onended = () => {
+        URL.revokeObjectURL(url);
+        if (voicePhaseRef.current !== "speaking") return;
+        if (sessionCompleteRef.current) exitVoiceMode(); // spoke the wrap-up; loop ends
+        else startListening();
+      };
       await audio.play();
     } catch {
-      // autoplay blocked or fetch failed -- text is still on screen
+      // Playback failed (fetch error / autoplay) -- fall through to listening
+      // so the loop never stalls; the text is on screen either way.
+      // (cast: the ref mutates across the await, TS over-narrows it here)
+      if ((voicePhaseRef.current as VoicePhase) !== "off") startListening();
     }
   }
 
-  async function startRecording() {
+  async function startListening() {
+    if (voicePhaseRef.current === "off" || sessionComplete) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
+      const chunks: Blob[] = [];
+      discardRecordingRef.current = false;
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
+        if (e.data.size > 0) chunks.push(e.data);
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        if (blob.size === 0) return;
-        setTranscribing(true);
-        try {
-          const token = await getToken();
-          const form = new FormData();
-          form.append("audio", blob, "answer.webm");
-          const res = await fetch(`${API_URL}/voice/sessions/${sessionId}/transcribe`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-            body: form,
-          });
-          if (res.ok) {
-            const { text } = await res.json();
-            // land in the input box for review before sending (mis-transcription safety)
-            setInput((prev) => (prev ? `${prev} ${text}` : text));
-          } else {
-            alert(`Transcription failed: ${res.status}`);
-          }
-        } finally {
-          setTranscribing(false);
-        }
+        streamRef.current = null;
+        if (discardRecordingRef.current || voicePhaseRef.current === "off") return;
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        await sendSpokenAnswer(blob);
       };
       recorderRef.current = recorder;
       recorder.start();
-      setRecording(true);
+      setPhase("listening");
+
+      // Voice-activity detection: after the student has spoken, ~2.2s of
+      // silence auto-sends. A tap on the orb sends immediately.
+      const ctx = new AudioContext();
+      audioCtxRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+      const buf = new Uint8Array(analyser.fftSize);
+      let spokeMs = 0;
+      let silenceMs = 0;
+      let totalMs = 0;
+      vadTimerRef.current = setInterval(() => {
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const d = buf[i] - 128;
+          sum += d * d;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        totalMs += 100;
+        if (rms > 8) {
+          spokeMs += 100;
+          silenceMs = 0;
+        } else if (spokeMs > 400) {
+          silenceMs += 100;
+        }
+        if ((spokeMs > 400 && silenceMs >= 2200) || totalMs >= 120000) {
+          finishListening(spokeMs > 400);
+        }
+      }, 100);
     } catch {
       alert("Microphone access was denied or is unavailable.");
+      exitVoiceMode();
     }
   }
 
-  function stopRecording() {
-    recorderRef.current?.stop();
+  function finishListening(send: boolean) {
+    if (vadTimerRef.current) {
+      clearInterval(vadTimerRef.current);
+      vadTimerRef.current = null;
+    }
+    audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    discardRecordingRef.current = !send;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      setPhase("processing");
+      recorderRef.current.stop();
+    }
     recorderRef.current = null;
-    setRecording(false);
+    if (!send && voicePhaseRef.current !== "off") startListening();
+  }
+
+  async function sendSpokenAnswer(blob: Blob) {
+    if (blob.size === 0) {
+      if (voicePhaseRef.current !== "off") startListening();
+      return;
+    }
+    setPhase("processing");
+    try {
+      const token = await getToken();
+      const form = new FormData();
+      form.append("audio", blob, "answer.webm");
+      const res = await fetch(`${API_URL}/voice/sessions/${sessionId}/transcribe`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const { text } = await res.json();
+      if (!text || !text.trim()) {
+        // heard nothing intelligible -- reopen the mic, keep the loop alive
+        if (voicePhaseRef.current !== "off") startListening();
+        return;
+      }
+      await respond(text.trim()); // appends both sides to the written transcript
+    } catch {
+      if (voicePhaseRef.current !== "off") startListening();
+    }
+  }
+
+  function onOrbTap() {
+    if (voicePhase === "speaking") {
+      // interrupt the examiner and start answering
+      audioRef.current?.pause();
+      startListening();
+    } else if (voicePhase === "listening") {
+      finishListening(true); // done talking -- send now
+    }
+    // processing: taps ignored
   }
 
   const debrief = useMemo(() => buildDebrief(messages), [messages]);
@@ -214,8 +360,12 @@ export default function ChatPage() {
           ]);
           setStreamingText("");
           if (evt.task_progress) setProgress(evt.task_progress);
-          if (evt.session_complete) setSessionComplete(true);
-          if (voiceOnRef.current) playMessageAudio(evt.message_id);
+          if (evt.session_complete) {
+            setSessionComplete(true);
+            sessionCompleteRef.current = true;
+          }
+          // Voice loop continuation: speak the new reply, then the mic reopens.
+          if (voicePhaseRef.current !== "off") speakMessage(evt.message_id);
         }
       }
     }
@@ -249,6 +399,7 @@ export default function ChatPage() {
       setTaskCode(data.task_code);
       setMode(data.mode);
       setSessionComplete(data.ended_at !== null);
+      sessionCompleteRef.current = data.ended_at !== null;
       setLoaded(true);
 
       const progressRes = await fetch(`${API_URL}/progress/tasks/${data.task_code}`, {
@@ -329,22 +480,18 @@ export default function ChatPage() {
               </>
             )}
           </button>
-          <button
-            onClick={() => {
-              const next = !voiceOn;
-              setVoiceOn(next);
-              voiceOnRef.current = next;
-              if (!next) audioRef.current?.pause();
-            }}
-            title={voiceOn ? "Voice replies on" : "Voice replies off"}
-            className={`h-9 shrink-0 rounded-full border px-3 text-sm ${
-              voiceOn
-                ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "border-black/[.08] text-black dark:border-white/[.145] dark:text-zinc-50"
-            }`}
-          >
-            {voiceOn ? "🔊" : "🔇"}
-          </button>
+          {!sessionComplete && (
+            <button
+              onClick={() => (voicePhase === "off" ? enterVoiceMode() : exitVoiceMode())}
+              className={`h-9 shrink-0 rounded-full border px-4 text-sm ${
+                voicePhase !== "off"
+                  ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "border-black/[.08] text-black dark:border-white/[.145] dark:text-zinc-50"
+              }`}
+            >
+              {voicePhase !== "off" ? "Exit voice" : "🎙 Voice"}
+            </button>
+          )}
           <button
             onClick={() => router.push("/dashboard")}
             className="h-9 shrink-0 rounded-full border border-black/[.08] px-4 text-sm text-black dark:border-white/[.145] dark:text-zinc-50"
@@ -397,7 +544,7 @@ export default function ChatPage() {
           </div>
         )}
 
-        <div className="flex flex-1 flex-col gap-4">
+        <div className={`flex flex-1 flex-col gap-4 ${voicePhase !== "off" && hideText ? "hidden" : ""}`}>
           {!loaded && <p className="text-zinc-500">Loading...</p>}
 
           {messages.map((m) => (
@@ -474,30 +621,47 @@ export default function ChatPage() {
           <div ref={bottomRef} />
         </div>
 
-        {!sessionComplete && (
+        {!sessionComplete && voicePhase !== "off" && (
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-black/[.08] p-6 dark:border-white/[.145]">
+            <button
+              type="button"
+              onClick={onOrbTap}
+              className={`flex h-24 w-24 items-center justify-center rounded-full text-3xl transition-all ${
+                voicePhase === "speaking"
+                  ? "animate-pulse bg-emerald-500/20 ring-4 ring-emerald-500"
+                  : voicePhase === "listening"
+                    ? "animate-pulse bg-red-500/20 ring-4 ring-red-500"
+                    : "bg-zinc-500/10 ring-4 ring-zinc-400"
+              }`}
+            >
+              {voicePhase === "speaking" ? "🔊" : voicePhase === "listening" ? "🎙" : "…"}
+            </button>
+            <p className="text-sm text-zinc-500">
+              {voicePhase === "speaking"
+                ? "Examiner speaking -- tap to interrupt and answer"
+                : voicePhase === "listening"
+                  ? "Listening... pause when you're done, or tap to send"
+                  : "Thinking..."}
+            </p>
+            <button
+              type="button"
+              onClick={() => setHideText(!hideText)}
+              className="text-xs text-zinc-500 underline"
+            >
+              {hideText ? "Show text" : "Hide text"}
+            </button>
+          </div>
+        )}
+
+        {!sessionComplete && voicePhase === "off" && (
           <form onSubmit={handleSubmit} className="flex gap-2">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isStreaming}
-              placeholder={
-                recording ? "Listening..." : transcribing ? "Transcribing..." : "Type or speak your answer..."
-              }
+              placeholder="Type your answer..."
               className="flex-1 rounded-full border border-black/[.08] px-4 py-2 dark:border-white/[.145] dark:bg-zinc-900"
             />
-            <button
-              type="button"
-              onClick={recording ? stopRecording : startRecording}
-              disabled={isStreaming || transcribing}
-              title={recording ? "Stop recording" : "Record your answer"}
-              className={`rounded-full border px-4 py-2 disabled:opacity-50 ${
-                recording
-                  ? "animate-pulse border-red-500 bg-red-500/10 text-red-600 dark:text-red-400"
-                  : "border-black/[.08] text-black dark:border-white/[.145] dark:text-zinc-50"
-              }`}
-            >
-              {recording ? "■" : "🎤"}
-            </button>
             <button
               type="submit"
               disabled={isStreaming || !input.trim()}

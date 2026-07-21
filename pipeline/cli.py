@@ -87,13 +87,15 @@ def embed(force: bool):
 @click.option("--rating", default="acs-8c", help="Rating (ACS source id) to generate a question bank for.")
 @click.option("--force", is_flag=True, help="Regenerate every element, ignoring the content-hash manifest.")
 @click.option("--concurrency", default=6, help="Parallel generation calls.")
-def questions(rating: str, force: bool, concurrency: int):
+@click.option("--tasks", default=None, help="Comma-separated task codes for a calibration batch (e.g. IR.I.A,IR.III.B).")
+def questions(rating: str, force: bool, concurrency: int, tasks: str | None):
     """Generate the per-element question bank + grading rubrics (uses the Claude API)."""
     from pipeline import generate_questions
 
-    stats = generate_questions.run(rating, force=force, concurrency=concurrency)
+    task_list = [t.strip() for t in tasks.split(",")] if tasks else None
+    stats = generate_questions.run(rating, force=force, concurrency=concurrency, tasks=task_list)
     click.echo(
-        f"{stats['rating']}: {stats['questions_total']} questions covering "
+        f"{stats['rating']}: {stats['questions_total']} questions in bank; scope coverage "
         f"{stats['elements_total'] - len(stats['missing_elements'])}/{stats['elements_total']} elements "
         f"({stats['generated_this_run']} elements generated this run)"
     )
@@ -102,6 +104,28 @@ def questions(rating: str, force: bool, concurrency: int):
         for code in stats["missing_elements"][:20]:
             click.echo(f"  - {code}")
         sys.exit(1)
+
+
+@cli.command(name="questions-export")
+@click.option("--rating", default="acs-8c")
+@click.option("--tasks", default=None, help="Comma-separated task codes to export (default: whole bank).")
+@click.option("--out", default=None, help="Output markdown path (default question_review_{rating}.md).")
+def questions_export(rating: str, tasks: str | None, out: str | None):
+    """Export the bank (or a task subset) to a review markdown doc with grounding excerpts inline."""
+    from pipeline import generate_questions
+
+    task_list = [t.strip() for t in tasks.split(",")] if tasks else None
+    path = generate_questions.export_markdown(rating, tasks=task_list, out_path=out)
+    click.echo(f"wrote {path}")
+
+
+@cli.command()
+def doctrine():
+    """Distill examiner doctrine (AIH, 8900.2C, ACS Companion) into examiner_doctrine.md (uses the Claude API, ~$1)."""
+    from pipeline import distill_doctrine
+
+    path = distill_doctrine.run()
+    click.echo(f"wrote {path}\nREVIEW IT before generating questions -- it is the style authority.")
 
 
 @cli.command(name="query")

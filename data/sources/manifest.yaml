@@ -88,3 +88,44 @@ sources:
     sha256: 247929cace0ab56b376e683eba540cc4c8f39f199ab35414e8b604e24f395cb7
     bytes: 77598564
     retrieved_at: '2026-07-13T19:34:25.540544+00:00'
+  acug:
+    title: FAA Aeronautical Chart Users' Guide
+    url: https://aeronav.faa.gov/user_guide/cug-complete_20260122.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\Chart-Users-Guide.pdf
+    sha256: 1b93d7d67422e789ce6bfdfcb8a21fa9af625e4c1a569b20f77e39291c710be6
+    bytes: 55150305
+    retrieved_at: '2026-07-18T18:10:05.233088+00:00'
+  awh-28b:
+    title: Aviation Weather Handbook (FAA-H-8083-28B)
+    url: https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-28B.pdf
+    sha256: 2a87e4a5613e2a8e060aaf83a95dfc55b61b0e576f5b783df9fdcebe62da62c3
+    bytes: 18515580
+    retrieved_at: '2026-07-18T18:10:06.673807+00:00'
+  rmh-2a:
+    title: Risk Management Handbook (FAA-H-8083-2A)
+    url: https://www.faa.gov/sites/faa.gov/files/2022-06/risk_management_handbook_2A.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-2A.pdf
+    sha256: 519443a598eedd34c1824ad2ea482f393af0b80e52649e33c0e24a351e4c78bf
+    bytes: 15344860
+    retrieved_at: '2026-07-18T18:10:07.735834+00:00'
+  aih-9b:
+    title: Aviation Instructor's Handbook (FAA-H-8083-9B)
+    url: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/aviation_instructors_handbook/aviation_instructors_handbook.pdf
+    category: doctrine
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\doctrine\FAA-H-8083-9B.pdf
+    sha256: 8a3c2cc0133d5d0231ff42589b55b49d995f604c21c16dffe688db1beccbaf73
+    bytes: 145105853
+    retrieved_at: '2026-07-18T18:10:16.401793+00:00'
+  ptc-8900:
+    title: FAA Order 8900.2C - General Aviation Airman Designee Handbook (cancelled
+      order; used as practical-test-conduct reference)
+    url: https://www.faa.gov/documentLibrary/media/Order/FAA_Order_8900.2C.pdf
+    category: doctrine
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\doctrine\FAA-Order-8900.2C.pdf
+    sha256: b6727ae70115bd9a3dbc329a0a62dde15a5da1a5b1245d327effffb346170e7b
+    bytes: 11167653
+    retrieved_at: '2026-07-18T18:10:17.364291+00:00'

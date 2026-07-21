@@ -5,6 +5,8 @@ __pycache__/
 data/raw/
 data/vectorstore/
 data/tts_cache/
+evals/gouge/
+question_review_*.md
 .env
 uvicorn.log
 frontend-dev.log

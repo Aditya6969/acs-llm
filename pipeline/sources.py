@@ -99,6 +99,51 @@ SOURCES: list[Source] = [
         raw_path=RAW_DIR / "regulations" / "AIM.pdf",
     ),
     Source(
+        id="acug",
+        title="FAA Aeronautical Chart Users' Guide",
+        category="handbook",
+        parser="handbook",
+        url="https://aeronav.faa.gov/user_guide/cug-complete_20260122.pdf",
+        raw_path=RAW_DIR / "handbooks" / "Chart-Users-Guide.pdf",
+    ),
+    Source(
+        id="awh-28b",
+        title="Aviation Weather Handbook (FAA-H-8083-28B)",
+        category="handbook",
+        parser="handbook",
+        url="https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf",
+        raw_path=RAW_DIR / "handbooks" / "FAA-H-8083-28B.pdf",
+    ),
+    Source(
+        id="rmh-2a",
+        title="Risk Management Handbook (FAA-H-8083-2A)",
+        category="handbook",
+        parser="handbook",
+        url="https://www.faa.gov/sites/faa.gov/files/2022-06/risk_management_handbook_2A.pdf",
+        raw_path=RAW_DIR / "handbooks" / "FAA-H-8083-2A.pdf",
+    ),
+    # -- Doctrine sources: define HOW examiners test (question style, oral conduct).
+    # Parsed to data/processed/doctrine/, which is deliberately outside the dirs
+    # that embed/tag glob -- doctrine text must never surface as a student-facing
+    # citation. Consumed only by the examiner-doctrine distillation (see
+    # pipeline/distill_doctrine.py) that shapes question generation and judging.
+    Source(
+        id="aih-9b",
+        title="Aviation Instructor's Handbook (FAA-H-8083-9B)",
+        category="doctrine",
+        parser="handbook",
+        url="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/aviation_instructors_handbook/aviation_instructors_handbook.pdf",
+        raw_path=RAW_DIR / "doctrine" / "FAA-H-8083-9B.pdf",
+    ),
+    Source(
+        id="ptc-8900",
+        title="FAA Order 8900.2C - General Aviation Airman Designee Handbook (cancelled order; used as practical-test-conduct reference)",
+        category="doctrine",
+        parser="handbook",
+        url="https://www.faa.gov/documentLibrary/media/Order/FAA_Order_8900.2C.pdf",
+        raw_path=RAW_DIR / "doctrine" / "FAA-Order-8900.2C.pdf",
+    ),
+    Source(
         id="cfr-61",
         title="14 CFR Part 61 - Certification: Pilots, Flight Instructors, and Ground Instructors",
         category="regulation",

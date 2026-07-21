@@ -73,7 +73,7 @@ def check_acs_structure() -> list[str]:
 
 def check_chunked_docs() -> list[str]:
     problems: list[str] = []
-    for pattern_dir in ("handbooks", "regulations"):
+    for pattern_dir in ("handbooks", "regulations", "doctrine"):
         for path in (PROCESSED_DIR / pattern_dir).glob("*.json"):
             doc = ChunkedDocument.model_validate_json(path.read_text(encoding="utf-8"))
             if not doc.chunks:

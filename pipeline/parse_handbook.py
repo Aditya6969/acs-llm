@@ -224,6 +224,11 @@ def run(source_id: str) -> ChunkedDocument:
     elif source.category == "regulation":
         doc = parse_handbook_pdf(source)
         out_dir = PROCESSED_DIR / "regulations"
+    elif source.category == "doctrine":
+        # Examiner-doctrine docs: kept OUT of handbooks/regulations so the
+        # embed/tag globs never pick them up as student-citable corpus.
+        doc = parse_handbook_pdf(source)
+        out_dir = PROCESSED_DIR / "doctrine"
     else:
         doc = parse_handbook_pdf(source)
         out_dir = PROCESSED_DIR / "handbooks"

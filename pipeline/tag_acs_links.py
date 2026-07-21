@@ -22,7 +22,9 @@ REFERENCE_SOURCE_PATTERNS: dict[str, str] = {
     r"FAA-H-8083-15": "ifh-15b",
     r"FAA-H-8083-16": "iph-16b",
     r"FAA-H-8083-3(?!\d)": "afh-3c",  # lookahead: don't match FAA-H-8083-30/-31/...
+    r"FAA-H-8083-2(?!\d)": "rmh-2a",  # lookahead: don't match -25/-28
     r"FAA-H-8083-25": "phak-25c",
+    r"FAA-H-8083-28": "awh-28b",
     r"\bAIM\b": "aim",
     r"FAA-G-ACS-2": "acs-companion",
     r"14 CFR parts? 61": "cfr-61",

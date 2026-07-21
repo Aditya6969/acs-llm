@@ -22,6 +22,10 @@ class User(Base):
     clerk_user_id: Mapped[str] = mapped_column(String, unique=True, index=True)
     email: Mapped[str] = mapped_column(String)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Null = never chosen (frontend gates to the picker before dashboard); the
+    # literal string "none" = explicitly opted out of aircraft-specific grounding.
+    # Otherwise an api.aircraft_store profile id (e.g. "pa28-181-g1000").
+    aircraft_profile_id: Mapped[str | None] = mapped_column(String, nullable=True)
 
     sessions: Mapped[list["ChatSession"]] = relationship(back_populates="user")
 

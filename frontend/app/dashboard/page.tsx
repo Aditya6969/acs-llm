@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 import ReviewQueue from "./ReviewQueue";
 import SessionList from "./SessionList";
 import TaskPicker from "./TaskPicker";
@@ -35,6 +36,8 @@ type NextTask = {
   rating_id: string;
   rating_title: string;
 } | null;
+type AircraftSelection = { aircraft_profile_id: string | null };
+type AircraftProfile = { id: string; display_name: string };
 
 async function apiFetch<T>(path: string, token: string | null): Promise<T> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -52,13 +55,20 @@ export default async function Dashboard() {
   const { getToken } = await auth();
   const token = await getToken();
 
-  const [ratings, progress, sessions, reviewQueue, nextTask] = await Promise.all([
+  const aircraftSelection = await apiFetch<AircraftSelection>("/aircraft/me", token);
+  if (aircraftSelection.aircraft_profile_id === null) {
+    redirect("/aircraft-select");
+  }
+
+  const [ratings, progress, sessions, reviewQueue, nextTask, aircraftProfiles] = await Promise.all([
     apiFetch<Rating[]>("/acs/ratings", token),
     apiFetch<TaskProgress[]>("/progress/tasks", token),
     apiFetch<ChatSession[]>("/chat/sessions", token),
     apiFetch<ReviewEntry[]>("/progress/review-queue", token),
     apiFetch<NextTask>("/progress/next", token),
+    apiFetch<AircraftProfile[]>("/aircraft/profiles", token),
   ]);
+  const currentAircraft = aircraftProfiles.find((p) => p.id === aircraftSelection.aircraft_profile_id);
 
   const areasPerRating = await Promise.all(
     ratings.map((r) => apiFetch<Area[]>(`/acs/areas?rating=${encodeURIComponent(r.id)}`, token))
@@ -70,6 +80,13 @@ export default async function Dashboard() {
   return (
     <div className="flex flex-col flex-1 items-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex w-full max-w-3xl flex-col gap-8 py-16 px-8">
+        <a
+          href="/aircraft-select"
+          className="self-end text-xs text-zinc-500 hover:underline"
+        >
+          Aircraft: {currentAircraft?.display_name ?? "None"} &middot; Change
+        </a>
+
         <ReviewQueue entries={reviewQueue} nextTask={nextTask} />
 
         <TaskPicker ratings={ratings} areasByRating={areasByRating} progressByTask={progressByTask} />

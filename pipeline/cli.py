@@ -128,6 +128,40 @@ def doctrine():
     click.echo(f"wrote {path}\nREVIEW IT before generating questions -- it is the style authority.")
 
 
+@cli.command(name="parse-poh")
+@click.argument("aircraft_ids", nargs=-1)
+def parse_poh_cmd(aircraft_ids: tuple[str, ...]):
+    """Chunk the local aircraft POH PDFs (data/raw/aircraft/) into
+    data/local_only/poh_raw/ -- transient, gitignored, never embedded or served.
+    Requires the source PDFs to already be on this machine."""
+    from pipeline import parse_poh
+
+    ids = list(aircraft_ids) or [a.id for a in parse_poh.AIRCRAFT_SOURCES]
+    for aircraft_id in ids:
+        doc = parse_poh.run(aircraft_id)
+        click.echo(f"{aircraft_id}: {len(doc.chunks)} chunks (local-only, not committed)")
+
+
+@cli.command(name="distill-aircraft")
+@click.argument("aircraft_ids", nargs=-1)
+def distill_aircraft_cmd(aircraft_ids: tuple[str, ...]):
+    """Distill parsed POH chunks into data/processed/aircraft/*.json -- restated
+    facts/procedures in the app's own words (uses the Claude API, ~$1-2/aircraft).
+    REVIEW the output before it's committed or consumed by anything else."""
+    from pipeline import distill_aircraft
+
+    ids = list(aircraft_ids) or [a.id for a in distill_aircraft.AIRCRAFT_SOURCES]
+    for aircraft_id in ids:
+        avionics = distill_aircraft.AVIONICS_BY_ID[aircraft_id]
+        display_name = distill_aircraft.DISPLAY_NAME_BY_ID[aircraft_id]
+        profile = distill_aircraft.run(aircraft_id, avionics=avionics, display_name=display_name)
+        click.echo(
+            f"{aircraft_id}: {sum(len(t.facts) for t in profile.topics)} facts across "
+            f"{len(profile.topics)} topics -- wrote data/processed/aircraft/{aircraft_id}.json\n"
+            "REVIEW IT before it's used anywhere."
+        )
+
+
 @cli.command(name="query")
 @click.argument("text")
 @click.option("-k", default=5, help="Number of results to return.")

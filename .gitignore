@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 data/raw/
+data/local_only/
 data/vectorstore/
 data/tts_cache/
 evals/gouge/

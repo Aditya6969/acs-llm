@@ -77,3 +77,26 @@ class BankQuestion(BaseModel):
 class QuestionBank(BaseModel):
     source_id: str  # rating, e.g. "acs-8c"
     questions: list[BankQuestion] = Field(default_factory=list)
+
+
+AircraftTopicName = Literal[
+    "systems", "limitations", "performance", "weight_balance",
+    "normal_procedures", "emergency_procedures",
+]
+
+
+class AircraftTopic(BaseModel):
+    """One topic's worth of facts/procedure-steps, restated in the app's own
+    words from the aircraft's POH -- never the manual's original prose (see
+    pipeline/distill_aircraft.py for why). Nothing here cites a source chunk;
+    there's nothing citable to point at."""
+
+    topic: AircraftTopicName
+    facts: list[str] = Field(default_factory=list)
+
+
+class AircraftProfile(BaseModel):
+    id: str  # "pa28-181", "pa28-181-g1000"
+    display_name: str
+    avionics: str
+    topics: list[AircraftTopic] = Field(default_factory=list)

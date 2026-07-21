@@ -9,7 +9,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routers import acs, chat, progress, search, voice
+from api.routers import acs, aircraft, chat, progress, search, voice
 
 app = FastAPI(title="ACS Readiness API", version="0.1.0")
 
@@ -24,6 +24,7 @@ app.add_middleware(
 )
 
 app.include_router(acs.router)
+app.include_router(aircraft.router)
 app.include_router(search.router)
 app.include_router(chat.router)
 app.include_router(progress.router)

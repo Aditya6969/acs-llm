@@ -129,3 +129,20 @@ sources:
     sha256: b6727ae70115bd9a3dbc329a0a62dde15a5da1a5b1245d327effffb346170e7b
     bytes: 11167653
     retrieved_at: '2026-07-18T18:10:17.364291+00:00'
+  ac-61-98e:
+    title: AC 61-98E - Currency Requirements and Guidance for the Flight Review and
+      Instrument Proficiency Check
+    url: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-98E.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\AC-61-98E.pdf
+    sha256: 9e9f9338cb359a1af7db64d88e015b96b53835764f7d074a32b42c53de15cde2
+    bytes: 659577
+    retrieved_at: '2026-07-21T16:46:16.096834+00:00'
+  ac-91-74b:
+    title: 'AC 91-74B - Pilot Guide: Flight in Icing Conditions'
+    url: https://www.faa.gov/documentlibrary/media/advisory_circular/ac_91-74b.pdf
+    category: handbook
+    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\AC-91-74B.pdf
+    sha256: 0df1666a5cd03ca2201f5eb5f5095a5457b753cb79454143f0d4b9cfdf160725
+    bytes: 1105674
+    retrieved_at: '2026-07-21T16:46:16.500037+00:00'

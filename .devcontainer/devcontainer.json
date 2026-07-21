@@ -1,0 +1,27 @@
+{
+  "name": "ACS Readiness LLM",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.13-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [8000, 3000, 5432],
+  "portsAttributes": {
+    "8000": { "label": "FastAPI backend", "onAutoForward": "notify" },
+    "3000": { "label": "Next.js frontend", "onAutoForward": "openPreview" },
+    "5432": { "label": "Postgres" }
+  },
+  "postCreateCommand": "pip install -r requirements.txt && (cd frontend && npm install) && cp -n .env.example .env; cp -n frontend/.env.local.example frontend/.env.local; true",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  },
+  "remoteEnv": {
+    "PYTHONUNBUFFERED": "1"
+  }
+}

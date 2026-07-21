@@ -122,6 +122,22 @@ SOURCES: list[Source] = [
         url="https://www.faa.gov/sites/faa.gov/files/2022-06/risk_management_handbook_2A.pdf",
         raw_path=RAW_DIR / "handbooks" / "FAA-H-8083-2A.pdf",
     ),
+    Source(
+        id="ac-61-98e",
+        title="AC 61-98E - Currency Requirements and Guidance for the Flight Review and Instrument Proficiency Check",
+        category="handbook",
+        parser="handbook",
+        url="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-98E.pdf",
+        raw_path=RAW_DIR / "handbooks" / "AC-61-98E.pdf",
+    ),
+    Source(
+        id="ac-91-74b",
+        title="AC 91-74B - Pilot Guide: Flight in Icing Conditions",
+        category="handbook",
+        parser="handbook",
+        url="https://www.faa.gov/documentlibrary/media/advisory_circular/ac_91-74b.pdf",
+        raw_path=RAW_DIR / "handbooks" / "AC-91-74B.pdf",
+    ),
     # -- Doctrine sources: define HOW examiners test (question style, oral conduct).
     # Parsed to data/processed/doctrine/, which is deliberately outside the dirs
     # that embed/tag glob -- doctrine text must never surface as a student-facing

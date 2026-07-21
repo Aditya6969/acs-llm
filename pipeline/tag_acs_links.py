@@ -29,6 +29,8 @@ REFERENCE_SOURCE_PATTERNS: dict[str, str] = {
     r"FAA-G-ACS-2": "acs-companion",
     r"14 CFR parts? 61": "cfr-61",
     r"14 CFR parts? 91": "cfr-91",
+    r"AC 61-98": "ac-61-98e",
+    r"AC 91-74": "ac-91-74b",
 }
 
 STOPWORDS = {

@@ -13,7 +13,9 @@ flowchart LR
         FAA[FAA PDFs / eCFR XML] --> P[pipeline/: parse + chunk]
         P --> PROC[data/processed/*.json<br/>committed to git]
         PROC --> E[pipeline/embed.py] --> CH[(Chroma vector store<br/>data/vectorstore, gitignored)]
-        PROC --> G[pipeline/generate_questions.py<br/>Claude Opus] --> QB[data/processed/questions/<br/>question bank, committed]
+        PROC --> G[pipeline/generate_questions.py<br/>Claude Opus + Haiku judge] --> QB[data/processed/questions/<br/>question bank, committed]
+        DOC[FAA doctrine PDFs] --> P
+        P --> DPROC[data/processed/doctrine/<br/>excluded from embed] --> DIST[pipeline/distill_doctrine.py] --> EDOC[examiner_doctrine.md<br/>style authority] --> G
     end
 
     subgraph runtime["RUNTIME"]
@@ -50,9 +52,17 @@ Run via `python -m pipeline.cli <command>` (see `pipeline/cli.py` for all comman
 
 The allow-list. Every document the system may ever ingest is a `Source` entry:
 three ACS PDFs (Private `acs-6c`, Instrument `acs-8c`, Commercial `acs-7b`), the
-handbooks (IFH, IPH, AFH, PHAK, AIM, ACS Companion), and two eCFR parts (61, 91).
-Nothing outside this list is ever fetched — this is the "approved sources only"
-guarantee from product.md.
+handbooks (IFH, IPH, AFH, PHAK, AIM, ACS Companion, Chart Users' Guide, Aviation
+Weather Handbook, Risk Management Handbook, AC 61-98E currency/IPC guidance, AC
+91-74B icing guidance), and two eCFR parts (61, 91). Nothing outside this list is
+ever fetched — this is the "approved sources only" guarantee from product.md.
+
+A `category` field splits sources into two purposes: `"handbook"`/`"regulation"`/
+`"acs"` sources are **student-facing grounding** — they feed the embedded corpus
+and can be cited in the app. `"doctrine"` sources (Aviation Instructor's Handbook,
+the cancelled-but-still-descriptive FAA Order 8900.2C) are **examiner-facing
+only** — see §2.7. Same parser, same manifest, different downstream directory, so
+a doctrine document can never accidentally leak into a student citation.
 
 ### 2.2 Fetch — `pipeline/download.py`
 
@@ -92,41 +102,120 @@ tag (hard-filtering on it caused the §61.57 retrieval failure; see §8).
 
 ### 2.5 Embed — `pipeline/embed.py`
 
-Embeds every ACS element and every chunk (~6,200 items) with OpenAI
+Embeds every ACS element and every chunk (~6,600 items) with OpenAI
 `text-embedding-3-small` into a local Chroma collection at `data/vectorstore/`.
 A content-hash manifest makes re-runs incremental — only changed text re-embeds.
 `embed.query()` is the retrieval function used everywhere: semantic top-k with
 optional `source_id` / `exclude_source_ids` filters.
 
-**Important:** `data/vectorstore/` is gitignored. It's a derived artifact, rebuilt
-from `data/processed/` wherever it's needed — including on every Railway boot
-(see §7).
+`_chunk_items()` globs only `data/processed/handbooks/` and `.../regulations/` —
+**not** `.../doctrine/**`. That's the entire enforcement mechanism keeping
+doctrine text out of the retrievable/citable corpus: no filter, no runtime check,
+just the fact that the embedder never reads that directory.
 
 ### 2.6 Question bank — `pipeline/generate_questions.py`
 
 The deterministic-examiner foundation. For each ACS element:
 
-1. Retrieve the top source chunks for the element (same recipe as runtime).
-2. One `claude-opus-4-8` call (structured output, `messages.parse`) produces 2-3
-   oral-exam questions, each with: 2-6 **key points** (the grading rubric, each
-   citing the exact chunk id it came from), 1-3 **follow-up probes**, and a
-   difficulty (`basic`/`standard`/`advanced`).
-3. **Deterministic validation, retry on failure (max 3):**
-   - every key point's `source_chunk_id` must be in the actually-retrieved set
-     (no hallucinated citations);
+1. **Over-retrieve, then let the model select.** Retrieve the top `RETRIEVE_K=20`
+   source chunks for the element (up from a blind top-6) — casting a wide net
+   means real grounding for a tangential-but-relevant chunk is usually *in* the
+   candidate set; the failure mode this fixes is a bare top-6 forcing
+   off-topic chunks into a question just because nothing better was fetched.
+2. One `claude-opus-4-8` call (structured output, `messages.parse`, doctrine text
+   embedded in the prompt — see §2.7) first lists which of the 20 excerpts are
+   genuinely relevant to *this* element (`selected_chunk_ids`), then writes 2-3
+   oral-exam questions grounded only in that selection: each with 2-6 **key
+   points** (the grading rubric, citing the exact chunk id), 1-3 **follow-up
+   probes**, and a difficulty (`basic`/`standard`/`advanced`). The prompt requires
+   application/correlation-level questions (scenario-anchored, decode-drills,
+   "where would you find X" document-navigation) except where an element is
+   inherently definitional.
+3. **Deterministic validation, retry on failure:**
+   - `selected_chunk_ids ⊆` the actually-retrieved set, and every key point's
+     `source_chunk_id ∈ selected_chunk_ids` (two-layer citation discipline — no
+     hallucinated selections, no key point citing an excerpt the model itself
+     didn't select);
    - answer-leak lint: a question may not share ≥75% of a key point's distinctive
      keywords (words in the element's own text are exempt — a wind-shear question
      may say "wind shear");
    - shape: 1-3 questions, 2-6 key points, ≥1 follow-up.
+4. **Judge pass** (new): one `claude-haiku-4-5` call scores what the deterministic
+   checks can't — citation *existing* isn't citation *supporting the claim*.
+   Per key point: does the cited excerpt actually entail it (any "no" → reject).
+   Per question: level-of-learning classification and a 1-5 DPE-plausibility
+   score against the doctrine rubric (rote-level on a non-definitional element,
+   or plausibility ≤2, → reject). Judge failures feed the same retry loop
+   (`MAX_ATTEMPTS_PER_ELEMENT=3`) as the deterministic checks.
+5. **Recipe versioning.** `GENERATION_VERSION` is folded into the content-hash
+   manifest key, so bumping the generation recipe (prompt, judge, retrieval
+   width) cleanly invalidates every cached element without a manual `--force` —
+   the next `questions` run regenerates everything under the new recipe.
 
 Output: `data/processed/questions/acs-8c.json` — 1,013 questions covering all 338
 IR elements, **committed and hand-editable** (fix a bad question by editing the
 JSON; the content-hash manifest won't regenerate an element unless its ACS text
-changes). Generation costs ~$20-35 per rating, one-time. The command exits nonzero
-if any element lacks coverage; `verify` re-checks structure + coverage + citations.
+or the recipe version changes). Generation costs ~$20-35 per rating, one-time,
+plus a few dollars for the judge pass. The command exits nonzero if any element
+lacks coverage; `verify` re-checks structure + coverage + citations.
+
+**Calibration tooling**, for testing prompt/judge changes cheaply before a full
+regeneration: `--tasks IR.I.A,IR.III.B` filters `questions` to specific tasks
+(~$4-6 for a handful of tasks instead of ~$40-55 for the whole rating), and
+`cli questions-export --rating acs-8c [--tasks ...]` renders a markdown review
+doc — every question with its key points and **the cited excerpt text inline** —
+for a human (or a pilot who's actually taken the checkride) to read side-by-side
+with the grounding, rather than cross-referencing ids by hand.
 
 `data/processed/scenarios/acs-8c.json` holds the hand-written mock-oral cross-country
 scenarios (see §4.5).
+
+### 2.7 Doctrine layer — the examiner's own spec
+
+The question bank used to have no notion of *how* a checkride oral is supposed to
+be conducted — it only had *what* the ACS says a pilot should know. That gap
+showed up as a real problem: a domain-expert review (a rated instrument pilot,
+checked against two real checkride debriefs) found the bank skewed toward
+rote-recall textbook questions, not the application/correlation-level, often
+scenario-based questioning the FAA's own examiner guidance calls for.
+
+The fix is a second corpus, deliberately walled off from the student-facing one:
+
+- **Source documents**: the Aviation Instructor's Handbook (levels of learning,
+  effective questioning technique) and FAA Order 8900.2C (a cancelled order —
+  superseded by 8900.1 — kept anyway as a descriptive practical-test-conduct
+  reference), parsed to `data/processed/doctrine/` instead of `handbooks/`. The
+  already-embedded ACS Companion Guide (FAA-G-ACS-2) is reused as distillation
+  input without a new source entry.
+- **Distillation** (`pipeline/distill_doctrine.py`, run via `cli doctrine`): a
+  keyword filter (`rote`, `correlation`, `scenario-based`, `plan of action`,
+  `examiner`, `open-ended`, ~20 more terms) narrows the doctrine + ACS-companion
+  chunks to the ~70 most relevant, then a single `claude-opus-4-8` call distills
+  them into `data/processed/doctrine/examiner_doctrine.md` — a ~600-900 word,
+  per-bullet-cited reference (e.g. "(aih-9b p.141)") in four sections: Levels of
+  Learning & What Evaluators Test, Question Craft, Oral-Exam Conduct, and an
+  explicit Anti-Patterns list (no yes/no, closed-ended, puzzle, oversize,
+  toss-up, bewilderment, trick, irrelevant, or predictably-patterned questions).
+- **Consumption**: `examiner_doctrine.md` is embedded verbatim into the
+  generation prompt (style authority for what the model writes) and the judge
+  prompt (rubric for what the model scores) in `generate_questions.py`. It is
+  never embedded into Chroma and never appears in a student-facing citation —
+  see §2.5 for the mechanism that guarantees this.
+
+The two real checkride debriefs that surfaced the original problem live in
+`evals/gouge/` (gitignored — real names) rather than feeding generation directly:
+two debriefs from one flight school is an anecdote, not a sample, so they're
+held out as a **validation** set (a topic-coverage audit script checks the bank
+against them) instead of a **generation input**. `evals/gouge_templates/` is the
+committed, PII-free toolkit for turning more debriefs and group ground-sessions
+into that same structured format — `debrief_template.md` (one per checkride),
+`ground_session_worksheet.md` (generated from the live ACS data, one prompt per
+real task), `coverage_tracker.md` (standing per-task gap tracker), and
+`METHODOLOGY.md` (why this exists, and the one rule that matters: track
+who/where/when so the sample stays diverse instead of re-concentrating on one
+examiner or school). Once there's enough spread across examiners/regions, this
+becomes the input for gouge-derived style few-shots and topic-emphasis weighting
+— both deliberately deferred until then.
 
 ---
 
@@ -312,6 +401,16 @@ All API calls attach `Authorization: Bearer <Clerk session token>`.
   `uvicorn api.main:app --reload` on :8000. Frontend: `npm run dev` on :3000.
   If the dashboard hangs for minutes, check Docker first (dead-Postgres TCP
   connects hang; the ACS endpoints still respond because they're in-memory).
+- **Remote dev** — `.devcontainer/` (Python 3.13 + Node 22 + docker-in-docker)
+  makes the repo bootable as a GitHub Codespace: `postCreateCommand` installs
+  both dependency sets and copies `.env.example`/`frontend/.env.local.example` to
+  their real filenames (secrets still have to be filled in by hand, never
+  committed). Ports 8000/3000/5432 auto-forward. See `.devcontainer/README.md`
+  for the exact boot sequence and the free-tier core-hour math. For working from
+  a machine that isn't a fresh cloud box (e.g. an iPad against your actual
+  desktop), a VS Code Remote Tunnel (`code tunnel`) is the zero-setup
+  alternative — it reuses your already-configured local environment instead of
+  provisioning a new one, at the cost of needing the desktop awake.
 
 ### Where the money goes
 
@@ -347,6 +446,17 @@ Real bugs from this project's history that explain non-obvious decisions:
    `printf`, never `Get-Content` pipes.
 5. **`useEffect` double-invoke in React StrictMode** would double-send the opening
    question — the fetch happens inside a cancellable effect.
+6. **The question bank was grounded but not realistic.** Citation-existence
+   checks passed on every question, yet a rated instrument pilot judged the bank
+   "not what a DPE asks" — and checking two real debriefs confirmed it: whole
+   topic areas (chart symbology, weather-product decoding, risk doctrine) had
+   zero coverage because their source documents were never ingested, blind
+   top-6 retrieval forced tangential chunks into questions, and nothing checked
+   whether a citation *entailed* its key point or whether a question tested at
+   the level FAA guidance actually calls for. "The chunk id exists" and "the
+   chunk supports the claim" are different checks — the first is free, the
+   second needs a judge pass. Fixes: §2.6's over-retrieval+selection, the judge
+   pass, and §2.7's doctrine layer.
 
 ---
 
@@ -361,6 +471,7 @@ Real bugs from this project's history that explain non-obvious decisions:
 | `tests/test_chat_llm.py` | Prompt assembly, tool parsing, source URLs, rating-aware labels (Anthropic client mocked) |
 | `tests/test_progress_api.py` | Readiness math incl. decay boundaries, review queue, next-task |
 | `tests/test_question_bank_lint.py` | Bank ids, rubric shape, answer-leak lint over the committed bank |
+| `tests/test_generate_questions.py` | `_validate()` selection/citation rules and `_judge_problems()` rejection rules — pure functions, no API calls |
 | `tests/test_grading_eval.py` | **`pytest -m eval`** (excluded by default): replays `evals/golden_answers.json` through the real grader; thresholds 85% quality agreement / 75% key-point recall (currently 93% / 100%) |
 
 Run `pytest -q` before any commit; run `pytest -m eval` after touching prompts or
@@ -377,9 +488,21 @@ grading logic; run `python -m pipeline.cli verify` after touching pipeline outpu
   (~$75 each). Everything downstream (plans, mock oral, readiness) lights up
   automatically via `has_question_bank`.
 - **Add a new source document**: entry in `pipeline/sources.py` → `fetch` →
-  `parse` → `embed --force` → commit `data/processed` changes → push.
+  `parse` → `embed --force` → commit `data/processed` changes → push. Use
+  category `"doctrine"` instead of `"handbook"` if it's examiner-facing guidance
+  rather than student-facing grounding (§2.7) — it changes which directory the
+  parser writes to and keeps it out of the embedded corpus automatically.
 - **Add a rating**: new ACS `Source` (category `acs`) + mock-oral scenarios file;
   the prefix auto-detection, store, and UI pick it up.
+- **Calibrate a question-generation prompt/judge change**: `questions --rating
+  acs-8c --tasks IR.I.A,IR.III.B` (cheap, a few tasks) → `questions-export
+  --rating acs-8c --tasks ...` → read the markdown doc with excerpts inline →
+  iterate. Bump `GENERATION_VERSION` in `generate_questions.py` before the real
+  full-rating run so the manifest invalidates cleanly.
+- **Re-distill examiner doctrine** (after adding/changing a doctrine source):
+  `python -m pipeline.cli doctrine`, then read and edit
+  `data/processed/doctrine/examiner_doctrine.md` by hand before anything
+  consumes it — it's the sole style authority for generation and judging.
 - **Change prompts**: `api/chat_llm.py`; then `pytest -m eval` to catch grading drift.
 - **Deploy**: `git push` (backend) **and** `cd frontend && vercel deploy --prod --yes`
   (frontend — not git-connected!).

@@ -77,6 +77,10 @@ class BankQuestion(BaseModel):
 class QuestionBank(BaseModel):
     source_id: str  # rating, e.g. "acs-8c"
     questions: list[BankQuestion] = Field(default_factory=list)
+    # True only for pipeline/placeholder_questions.py output: schema-valid but
+    # non-real content (see that module's docstring). Lets verify.py skip the
+    # citation-existence check, which placeholders deliberately fail.
+    is_placeholder: bool = False
 
 
 AircraftTopicName = Literal[

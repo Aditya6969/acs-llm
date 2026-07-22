@@ -162,6 +162,24 @@ def distill_aircraft_cmd(aircraft_ids: tuple[str, ...]):
         )
 
 
+@cli.command(name="placeholder-questions")
+@click.argument("ratings", nargs=-1)
+def placeholder_questions_cmd(ratings: tuple[str, ...]):
+    """Write structural-only placeholder question banks (data/processed/
+    questions_placeholder/) for ratings without a real bank yet -- schema-valid,
+    clearly-marked non-content, never loaded by api.question_store, so real
+    sessions are unaffected. Free, no API calls. Default: acs-6c, acs-7b."""
+    from pipeline import placeholder_questions
+
+    ids = list(ratings) or ["acs-6c", "acs-7b"]
+    for rating in ids:
+        bank = placeholder_questions.run(rating)
+        click.echo(
+            f"{rating}: {len(bank.questions)} placeholder questions -- "
+            f"data/processed/questions_placeholder/{rating}.json (structural only, not live)"
+        )
+
+
 @cli.command(name="query")
 @click.argument("text")
 @click.option("-k", default=5, help="Number of results to return.")

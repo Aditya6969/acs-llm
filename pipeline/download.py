@@ -13,7 +13,7 @@ import requests
 import yaml
 from tenacity import retry, stop_after_attempt, wait_exponential
 
-from pipeline.sources import SOURCES, MANIFEST_PATH, Source
+from pipeline.sources import DATA_DIR, SOURCES, MANIFEST_PATH, Source
 
 HEADERS = {
     "User-Agent": (
@@ -71,7 +71,7 @@ def fetch_source(source: Source, manifest: dict) -> str:
         "title": source.title,
         "url": url,
         "category": source.category,
-        "local_path": str(source.raw_path),
+        "local_path": source.raw_path.relative_to(DATA_DIR.parent).as_posix(),
         "sha256": sha256,
         "bytes": len(content),
         "retrieved_at": datetime.now(timezone.utc).isoformat(),

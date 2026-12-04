@@ -31,7 +31,7 @@ scenario-framed plan of action spanning every Area of Operation of the rating, l
 the real thing). A Next.js frontend ties it together: pick a rating tab, a task and
 a mode -- or the review queue's suggestion -- and talk to the examiner.
 
-See `C:\Users\Adi\.claude\plans\glimmering-popping-cook.md` for the full design.
+See `ARCHITECTURE.md` for the full design.
 
 ## Setup
 

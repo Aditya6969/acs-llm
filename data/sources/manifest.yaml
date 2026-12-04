@@ -3,7 +3,7 @@ sources:
     title: Instrument Rating - Airplane Airman Certification Standards (FAA-S-ACS-8C)
     url: https://www.faa.gov/training_testing/testing/acs/instrument_rating_airplane_acs_8.pdf
     category: acs
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\acs\FAA-S-ACS-8C.pdf
+    local_path: data/raw/acs/FAA-S-ACS-8C.pdf
     sha256: 5facdf8fdb8ed8c85991f2440d5ba2ea50c0c996d5c02c3d9a9fa5dfa5011864
     bytes: 549526
     retrieved_at: '2026-07-02T19:50:26.789450+00:00'
@@ -11,7 +11,7 @@ sources:
     title: Instrument Flying Handbook (FAA-H-8083-15B)
     url: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-15B.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-15B.pdf
+    local_path: data/raw/handbooks/FAA-H-8083-15B.pdf
     sha256: 15cbf13fef6bf9810ad38d1f5bbff318133554a6ca118c4474bc1760ad9059d5
     bytes: 68414993
     retrieved_at: '2026-07-02T19:54:58.989793+00:00'
@@ -19,7 +19,7 @@ sources:
     title: Airman Certification Standards Companion Guide for Pilots (FAA-G-ACS-2)
     url: https://www.faa.gov/training_testing/testing/acs/acs_companion_guide_pilots.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-G-ACS-2.pdf
+    local_path: data/raw/handbooks/FAA-G-ACS-2.pdf
     sha256: 76f753e25524d23905b2cc99a59b1a0c452cfc0a6fd853afbc48681aa3c208af
     bytes: 489586
     retrieved_at: '2026-07-02T19:57:11.011951+00:00'
@@ -27,7 +27,7 @@ sources:
     title: Instrument Procedures Handbook (FAA-H-8083-16B)
     url: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/instrument_procedures_handbook/FAA-H-8083-16B.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-16B.pdf
+    local_path: data/raw/handbooks/FAA-H-8083-16B.pdf
     sha256: 67bee284221e2748c426a99793c332fe9f57018b9858f77b911675c814a03e91
     bytes: 37061406
     retrieved_at: '2026-07-02T19:57:14.248262+00:00'
@@ -35,7 +35,7 @@ sources:
     title: Aeronautical Information Manual
     url: https://www.faa.gov/air_traffic/publications/media/aim.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\regulations\AIM.pdf
+    local_path: data/raw/regulations/AIM.pdf
     sha256: 5e2b6128a067a7e34c4db8f15bae6fcfe66f43c3938acafb9a19b780176fdf6f
     bytes: 15679746
     retrieved_at: '2026-07-02T19:57:15.667190+00:00'
@@ -44,7 +44,7 @@ sources:
       Instructors'
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-06-08/title-14.xml?part=61
     category: regulation
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\regulations\14-CFR-Part-61.xml
+    local_path: data/raw/regulations/14-CFR-Part-61.xml
     sha256: 3a0d00e545340f6b702c7f2708e3c39136f70a94b11e1b89961bf232e0cc774d
     bytes: 640036
     retrieved_at: '2026-07-02T19:57:17.216717+00:00'
@@ -52,7 +52,7 @@ sources:
     title: 14 CFR Part 91 - General Operating and Flight Rules
     url: https://www.ecfr.gov/api/versioner/v1/full/2026-06-08/title-14.xml?part=91
     category: regulation
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\regulations\14-CFR-Part-91.xml
+    local_path: data/raw/regulations/14-CFR-Part-91.xml
     sha256: dc2a9256e0df4110e3d4fbd1e1a281be186f2659b76fe61eb3e4e8f261fee8e6
     bytes: 803865
     retrieved_at: '2026-07-02T19:57:23.127930+00:00'
@@ -60,7 +60,7 @@ sources:
     title: Private Pilot for Airplane Category Airman Certification Standards (FAA-S-ACS-6C)
     url: https://www.faa.gov/training_testing/testing/acs/private_airplane_acs_6.pdf
     category: acs
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\acs\FAA-S-ACS-6C.pdf
+    local_path: data/raw/acs/FAA-S-ACS-6C.pdf
     sha256: 46ed6625723b0b7f37b3274cdb5170519f88baf28aec1f925286ef24909ea824
     bytes: 716798
     retrieved_at: '2026-07-13T19:34:01.809499+00:00'
@@ -68,7 +68,7 @@ sources:
     title: Commercial Pilot for Airplane Category Airman Certification Standards (FAA-S-ACS-7B)
     url: https://www.faa.gov/training_testing/testing/acs/commercial_airplane_acs_7.pdf
     category: acs
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\acs\FAA-S-ACS-7B.pdf
+    local_path: data/raw/acs/FAA-S-ACS-7B.pdf
     sha256: 98422e80f3f72cc39be2daba6e3c4dc5d87417e735ccb50be4c2b6c9a36f0341
     bytes: 982710
     retrieved_at: '2026-07-13T19:34:02.121301+00:00'
@@ -76,7 +76,7 @@ sources:
     title: Airplane Flying Handbook (FAA-H-8083-3C)
     url: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/00_afh_full.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-3C.pdf
+    local_path: data/raw/handbooks/FAA-H-8083-3C.pdf
     sha256: 90dda95dcbe992bd798f1932b02b5a02d620d8344565c0516a6917f29dea1f8d
     bytes: 273248888
     retrieved_at: '2026-07-13T19:34:19.075599+00:00'
@@ -84,7 +84,7 @@ sources:
     title: Pilot's Handbook of Aeronautical Knowledge (FAA-H-8083-25C)
     url: https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/faa-h-8083-25c.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-25C.pdf
+    local_path: data/raw/handbooks/FAA-H-8083-25C.pdf
     sha256: 247929cace0ab56b376e683eba540cc4c8f39f199ab35414e8b604e24f395cb7
     bytes: 77598564
     retrieved_at: '2026-07-13T19:34:25.540544+00:00'
@@ -92,7 +92,7 @@ sources:
     title: FAA Aeronautical Chart Users' Guide
     url: https://aeronav.faa.gov/user_guide/cug-complete_20260122.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\Chart-Users-Guide.pdf
+    local_path: data/raw/handbooks/Chart-Users-Guide.pdf
     sha256: 1b93d7d67422e789ce6bfdfcb8a21fa9af625e4c1a569b20f77e39291c710be6
     bytes: 55150305
     retrieved_at: '2026-07-18T18:10:05.233088+00:00'
@@ -100,7 +100,7 @@ sources:
     title: Aviation Weather Handbook (FAA-H-8083-28B)
     url: https://www.faa.gov/sites/faa.gov/files/FAA-H-8083-28B.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-28B.pdf
+    local_path: data/raw/handbooks/FAA-H-8083-28B.pdf
     sha256: 2a87e4a5613e2a8e060aaf83a95dfc55b61b0e576f5b783df9fdcebe62da62c3
     bytes: 18515580
     retrieved_at: '2026-07-18T18:10:06.673807+00:00'
@@ -108,7 +108,7 @@ sources:
     title: Risk Management Handbook (FAA-H-8083-2A)
     url: https://www.faa.gov/sites/faa.gov/files/2022-06/risk_management_handbook_2A.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\FAA-H-8083-2A.pdf
+    local_path: data/raw/handbooks/FAA-H-8083-2A.pdf
     sha256: 519443a598eedd34c1824ad2ea482f393af0b80e52649e33c0e24a351e4c78bf
     bytes: 15344860
     retrieved_at: '2026-07-18T18:10:07.735834+00:00'
@@ -116,7 +116,7 @@ sources:
     title: Aviation Instructor's Handbook (FAA-H-8083-9B)
     url: https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/aviation_instructors_handbook/aviation_instructors_handbook.pdf
     category: doctrine
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\doctrine\FAA-H-8083-9B.pdf
+    local_path: data/raw/doctrine/FAA-H-8083-9B.pdf
     sha256: 8a3c2cc0133d5d0231ff42589b55b49d995f604c21c16dffe688db1beccbaf73
     bytes: 145105853
     retrieved_at: '2026-07-18T18:10:16.401793+00:00'
@@ -125,7 +125,7 @@ sources:
       order; used as practical-test-conduct reference)
     url: https://www.faa.gov/documentLibrary/media/Order/FAA_Order_8900.2C.pdf
     category: doctrine
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\doctrine\FAA-Order-8900.2C.pdf
+    local_path: data/raw/doctrine/FAA-Order-8900.2C.pdf
     sha256: b6727ae70115bd9a3dbc329a0a62dde15a5da1a5b1245d327effffb346170e7b
     bytes: 11167653
     retrieved_at: '2026-07-18T18:10:17.364291+00:00'
@@ -134,7 +134,7 @@ sources:
       Instrument Proficiency Check
     url: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_61-98E.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\AC-61-98E.pdf
+    local_path: data/raw/handbooks/AC-61-98E.pdf
     sha256: 9e9f9338cb359a1af7db64d88e015b96b53835764f7d074a32b42c53de15cde2
     bytes: 659577
     retrieved_at: '2026-07-21T16:46:16.096834+00:00'
@@ -142,7 +142,7 @@ sources:
     title: 'AC 91-74B - Pilot Guide: Flight in Icing Conditions'
     url: https://www.faa.gov/documentlibrary/media/advisory_circular/ac_91-74b.pdf
     category: handbook
-    local_path: C:\Users\Adi\Desktop\ACS_LLM\data\raw\handbooks\AC-91-74B.pdf
+    local_path: data/raw/handbooks/AC-91-74B.pdf
     sha256: 0df1666a5cd03ca2201f5eb5f5095a5457b753cb79454143f0d4b9cfdf160725
     bytes: 1105674
     retrieved_at: '2026-07-21T16:46:16.500037+00:00'
